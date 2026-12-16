@@ -1,0 +1,10 @@
+{
+  "name": "mirror-arbiter",
+  "version": "0.1.0",
+  "description": "Deterministic, verifiable kidney-exchange arbiter: failure-aware cycles and chains, no dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "exports": "./src/index.mjs",
+  "files": ["src"],
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}

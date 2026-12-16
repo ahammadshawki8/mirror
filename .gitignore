@@ -13,3 +13,5 @@ dist/
 # os
 .DS_Store
 Thumbs.db
+# pinned upstream clone (fetched by tools/vendor.mjs)
+vendor/agentic-web/
