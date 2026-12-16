@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{name}}, {{city}}: the hospital's MIRROR desk for kidney paired exchange. Register incompatible donor and recipient pairs, with an assistant that reads lab reports and plain code that checks every value.">
+    <title>{{name}}: MIRROR exchange desk</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="agent-manifest" href="agent-manifest.json">
+    <link rel="stylesheet" href="mirror.css">
+    <link rel="stylesheet" href="page.css">
+    <style>:root { --accent: {{accent}}; }</style>
+    <script type="module" src="app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="band">
+      <div class="identity">
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><use href="#hospital-mark"/></svg>
+        <div>
+          <p class="hospital-name">{{name}}</p>
+          <p class="hospital-place">{{city}}, kidney exchange desk on MIRROR</p>
+        </div>
+      </div>
+      <div class="session" id="session">
+        <span class="status waits" id="mode-label">Demo sandbox</span>
+        <button class="btn quiet" type="button" id="reset-demo">Start the demo again</button>
+        <button class="btn quiet" type="button" id="coordinator-toggle" aria-expanded="false" aria-controls="coordinator-form">Coordinator access</button>
+      </div>
+      <form class="coordinator-form" id="coordinator-form" hidden>
+        <label class="field"><span>Hospital passphrase</span><input type="password" id="passphrase" autocomplete="current-password" maxlength="200"></label>
+        <button class="btn" type="submit">Open the live pool</button>
+        <p class="problem" id="passphrase-problem" role="alert"></p>
+      </form>
+    </header>
+    <p class="prototype-note band-note">Research prototype, not a medical device. Every patient here is synthetic. In the demo sandbox, changes stay in your browser session and reset after two days.</p>
+
+    <main class="desk">
+      <div class="workspace">
+        <section class="intake sheet" aria-labelledby="intake-heading">
+          <div class="section-head">
+            <h1 id="intake-heading">Register an incompatible pair</h1>
+            <button class="btn quiet" type="button" id="load-sample">Load today's report</button>
+          </div>
+          <p class="lede">Names stay in these boxes. Before the assistant reads a report, this page removes every name you type here, so no model ever sees who the patient is.</p>
+          <div class="names">
+            <label class="field"><span>Recipient</span><input id="recipient-name" maxlength="80" autocomplete="off" placeholder="Full name"></label>
+            <label class="field"><span>Donor</span><input id="donor-name" maxlength="80" autocomplete="off" placeholder="Full name"></label>
+            <label class="field"><span>Donor is the recipient's</span><input id="relation" maxlength="40" autocomplete="off" placeholder="brother, wife, friend"></label>
+          </div>
+          <label class="field"><span>Lab report, pasted as it arrived</span>
+            <textarea id="report" class="mono" spellcheck="false" placeholder="Paste the typing report here, in any lab's format."></textarea>
+          </label>
+        </section>
+
+        <section class="review sheet" aria-labelledby="review-heading" id="review">
+          <div class="section-head">
+            <h2 id="review-heading">Check before registering</h2>
+            <span class="status" id="review-status">Nothing to check yet</span>
+          </div>
+          <p class="lede">The assistant can fill these fields from the report. Plain code checks every value against HLA nomenclature and blood-group rules; you decide.</p>
+          <div class="review-grid">
+            <fieldset>
+              <legend>Recipient</legend>
+              <label class="field" data-for="recipient.bloodGroup"><span>Blood group</span><select id="r-blood"><option value="">Choose</option><option>O</option><option>A</option><option>B</option><option>AB</option></select><span class="problem"></span></label>
+              <label class="field" data-for="recipient.typing"><span>HLA typing</span><textarea id="r-typing" class="mono" rows="3" spellcheck="false" placeholder="A*02:01, A*24:02, B*44:02"></textarea><span class="problem"></span></label>
+              <label class="field" data-for="recipient.unacceptable"><span>Unacceptable antigens</span><input id="r-unacceptable" class="mono" spellcheck="false" placeholder="B7, DR4, or leave empty"><span class="problem"></span></label>
+            </fieldset>
+            <fieldset>
+              <legend>Donor</legend>
+              <label class="field" data-for="donor.bloodGroup"><span>Blood group</span><select id="d-blood"><option value="">Choose</option><option>O</option><option>A</option><option>B</option><option>AB</option></select><span class="problem"></span></label>
+              <label class="field" data-for="donor.typing"><span>HLA typing</span><textarea id="d-typing" class="mono" rows="3" spellcheck="false" placeholder="A*01:01, B*08:01"></textarea><span class="problem"></span></label>
+              <div class="trio">
+                <label class="field" data-for="donor.age"><span>Age</span><input id="d-age" type="number" min="18" max="80"><span class="problem"></span></label>
+                <label class="field"><span>Renal arteries</span><input id="d-arteries" type="number" min="1" max="4"></label>
+                <label class="field"><span>eGFR</span><input id="d-egfr" type="number" min="20" max="160"></label>
+              </div>
+            </fieldset>
+          </div>
+          <p class="verdict" id="verdict" role="status"></p>
+          <div class="actions">
+            <button class="btn quiet" type="button" id="check-pair">Check these values</button>
+            <button class="btn commit" type="button" id="register-pair" disabled>Register the pair</button>
+          </div>
+        </section>
+
+        <section class="pool" aria-labelledby="pool-heading">
+          <div class="section-head">
+            <h2 id="pool-heading">Pairs waiting at this hospital</h2>
+            <span class="count" id="pool-count"></span>
+          </div>
+          <div class="table-wrap">
+            <table class="ledger" id="pool-table">
+              <thead><tr><th scope="col">Pair</th><th scope="col">Recipient</th><th scope="col">Donor</th><th scope="col">Why they cannot donate directly</th><th scope="col">Status</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="privacy recess" aria-labelledby="privacy-heading">
+          <h2 id="privacy-heading">What the assistant saw</h2>
+          <p class="lede">The last report text the assistant read, exactly as it reached the model you chose. Names are replaced before it leaves this page.</p>
+          <pre class="seen" id="seen">The assistant has not read a report yet.</pre>
+        </section>
+      </div>
+
+      <aside id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Intake assistant</h2>
+        <p class="assistant-note">It reads the report with names removed, fills the check form, and registers the pair only after you confirm. It runs in your browser on the AI provider you choose below.</p>
+        <p id="assistant-status" role="status">Connecting the assistant. If this message stays, the assistant could not load; the desk still works by hand.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-tools">
+            <div data-ns-slot="agents"></div>
+            <details class="assistant-settings">
+              <summary>AI model settings</summary>
+              <div data-ns-slot="settings"></div>
+            </details>
+          </div>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <p>{{name}} is a fictional hospital on MIRROR, an open agentic web prototype. <a href="agent-manifest.json">Agent manifest</a></p>
+    </footer>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="hospital-mark" viewBox="0 0 40 40">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="var(--accent)"/>
+        <path d="M19 9 A11 11 0 0 0 19 31" fill="none" stroke="#f8faf9" stroke-width="3" stroke-linecap="round"/>
+        <path d="M21 9 A11 11 0 0 1 21 31" fill="none" stroke="#f8faf9" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"/>
+      </symbol>
+    </svg>
+  </body>
+</html>

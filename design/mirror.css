@@ -1,0 +1,180 @@
+/* MIRROR design system.
+   Operating-theatre glass: cool silvered whites, slate ink, scrub green for what
+   holds, ceil blue for what waits, crossmatch plum for what breaks.
+   One family, Atkinson Hyperlegible Next, built for legibility; its mono cut only
+   where a misread character is dangerous (allele strings, tokens, hashes). */
+
+@font-face { font-family: "Atkinson Next"; src: url("fonts/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Next"; src: url("fonts/atkinson-hyperlegible-next-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Atkinson Next"; src: url("fonts/atkinson-hyperlegible-next-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Atkinson Next"; src: url("fonts/atkinson-hyperlegible-next-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Atkinson Mono"; src: url("fonts/atkinson-hyperlegible-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Mono"; src: url("fonts/atkinson-hyperlegible-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
+:root {
+  /* palette */
+  --glass: #edf1f0;        /* page */
+  --glass-deep: #e2e8e7;   /* recessed areas */
+  --sheet: #f8faf9;        /* raised working surface */
+  --ink: #1b2a31;          /* text and structure */
+  --ink-soft: #4a5b63;     /* secondary text, AA on glass and sheet */
+  --silver: #c5cfce;       /* rules, idle edges */
+  --scrub: #2e6a5c;        /* holds: compatible, confirmed */
+  --scrub-wash: #dcebe6;
+  --ceil: #5f7fa8;         /* waits: pending, structure accents */
+  --ceil-wash: #e1e8f2;
+  --plum: #8e2c48;         /* breaks: declined, incompatible, error */
+  --plum-wash: #f3e1e6;
+  --accent: var(--scrub);  /* each hospital may set its own accent */
+
+  /* type scale (1.2, Bringhurst-style steps), 17px body */
+  --font: "Atkinson Next", system-ui, sans-serif;
+  --mono: "Atkinson Mono", ui-monospace, monospace;
+  --t-xs: 0.78rem;
+  --t-sm: 0.889rem;
+  --t-md: 1rem;
+  --t-lg: 1.2rem;
+  --t-xl: 1.44rem;
+  --t-2xl: 2.074rem;
+  --t-3xl: 2.986rem;
+
+  /* space on a 4px grid */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+
+  --radius-control: 6px;   /* buttons, inputs */
+  --radius-sheet: 10px;    /* working surfaces */
+  --line: 1px solid var(--silver);
+  --focus: 0 0 0 3px var(--sheet), 0 0 0 5px var(--ceil);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* reference runtime variables */
+  --ns-primary: var(--accent);
+  --ns-border: var(--silver);
+  --ns-muted: var(--ink-soft);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 17px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--t-md);
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--glass);
+  font-feature-settings: "kern", "liga";
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4 { margin: 0; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; }
+h1 { font-size: var(--t-2xl); }
+h2 { font-size: var(--t-xl); }
+h3 { font-size: var(--t-lg); }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); text-underline-offset: 3px; }
+code, .mono { font-family: var(--mono); font-size: 0.94em; }
+:focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--radius-control); }
+[hidden] { display: none !important; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  min-height: 40px; padding: 0 var(--s4);
+  font: 600 var(--t-sm)/1 var(--font);
+  color: var(--sheet); background: var(--ink);
+  border: 1px solid var(--ink); border-radius: var(--radius-control);
+  cursor: pointer; transition: background 160ms var(--ease), border-color 160ms var(--ease);
+}
+.btn:hover:not(:disabled) { background: #2a3d46; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.quiet { color: var(--ink); background: transparent; border-color: var(--silver); }
+.btn.quiet:hover:not(:disabled) { background: var(--glass-deep); }
+.btn.commit { background: var(--accent); border-color: var(--accent); }
+.btn.commit:hover:not(:disabled) { filter: brightness(0.92); }
+.btn svg { width: 16px; height: 16px; }
+
+/* form fields */
+.field { display: grid; gap: var(--s1); }
+.field > span { font-size: var(--t-sm); font-weight: 600; color: var(--ink-soft); }
+.field input, .field textarea, .field select {
+  width: 100%; min-height: 40px; padding: var(--s2) var(--s3);
+  font: inherit; color: var(--ink); background: var(--sheet);
+  border: 1px solid var(--silver); border-radius: var(--radius-control);
+}
+.field textarea { min-height: 9rem; resize: vertical; line-height: 1.5; }
+.field textarea.mono, .field input.mono { font-family: var(--mono); font-size: var(--t-sm); }
+.field input:focus-visible, .field textarea:focus-visible, .field select:focus-visible { border-color: var(--ceil); }
+.field .hint { font-size: var(--t-xs); color: var(--ink-soft); }
+.field[data-problem] input, .field[data-problem] textarea { border-color: var(--plum); background: var(--plum-wash); }
+.field .problem { font-size: var(--t-sm); color: var(--plum); }
+
+/* status: a small filled mark plus words, never colour alone */
+.status { display: inline-flex; align-items: center; gap: var(--s2); font-size: var(--t-sm); font-weight: 600; white-space: nowrap; }
+.status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--silver); }
+.status.holds::before { background: var(--scrub); }
+.status.waits::before { background: var(--ceil); }
+.status.breaks::before { background: var(--plum); }
+
+/* the ledger: rows with hairlines, not cards */
+.ledger { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+.ledger th { text-align: left; font-weight: 600; color: var(--ink-soft); padding: var(--s2) var(--s3); border-bottom: var(--line); }
+.ledger td { padding: var(--s3); border-bottom: 1px solid var(--glass-deep); vertical-align: top; }
+.ledger tr:last-child td { border-bottom: 0; }
+.ledger .token { font-family: var(--mono); color: var(--ink-soft); white-space: nowrap; }
+.ledger .num { font-variant-numeric: tabular-nums; }
+
+/* sheets: raised working surfaces; hierarchy by elevation, not identical cards */
+.sheet { background: var(--sheet); border: var(--line); border-radius: var(--radius-sheet); padding: var(--s5); }
+.recess { background: var(--glass-deep); border-radius: var(--radius-sheet); padding: var(--s4); }
+
+/* the research-prototype line, always visible */
+.prototype-note { font-size: var(--t-xs); color: var(--ink-soft); }
+
+/* dialog used for irreversible actions */
+dialog.review {
+  width: min(560px, calc(100vw - 32px)); padding: var(--s6); border: 0;
+  border-radius: var(--radius-sheet); color: var(--ink); background: var(--sheet);
+  box-shadow: 0 24px 60px rgba(27, 42, 49, 0.28);
+}
+dialog.review::backdrop { background: rgba(27, 42, 49, 0.42); }
+dialog.review h2 { font-size: var(--t-xl); margin-bottom: var(--s3); }
+dialog.review dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--s2) var(--s4); margin: var(--s5) 0; font-size: var(--t-sm); }
+dialog.review dt { color: var(--ink-soft); }
+dialog.review dd { margin: 0; }
+dialog.review details { margin-bottom: var(--s5); font-size: var(--t-sm); }
+dialog.review pre { white-space: pre-wrap; font-family: var(--mono); font-size: var(--t-xs); background: var(--glass); padding: var(--s3); border-radius: var(--radius-control); }
+dialog.review .actions { display: flex; gap: var(--s3); flex-wrap: wrap; }
+
+/* runtime chat skin (reference layout kept, so the conformance check finds it) */
+#agent-app { font-family: var(--font); color: var(--ink); }
+#agent-app .ns-header { border-bottom: var(--line); padding-bottom: var(--s3); }
+#agent-app .ns-msgs { gap: var(--s4); }
+#agent-app .ns-msg { font-size: var(--t-md); line-height: 1.55; }
+#agent-app .ns-msg.bot { background: transparent; border: 0; padding: 0; }
+#agent-app .ns-msg.user { background: var(--ink); color: var(--sheet); border-radius: 10px 10px 2px 10px; padding: var(--s2) var(--s3); }
+#agent-app .ns-inputbar { border: 1px solid var(--silver); border-radius: var(--radius-sheet); background: var(--sheet); }
+#agent-app .ns-inputbar:focus-within { border-color: var(--ceil); }
+#agent-app .ns-input { font: inherit; }
+#agent-app .ns-send { background: var(--ink); color: var(--sheet); border-radius: var(--radius-control); }
+#agent-app .ns-widget { background: var(--sheet); border: var(--line); border-radius: var(--radius-sheet); }
+#agent-app .ns-consent { border: 1px solid var(--ceil); background: var(--ceil-wash); border-radius: var(--radius-sheet); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+/* runtime chrome, brought into the system */
+#agent-app, #agent-app * { font-family: var(--font); }
+#agent-app .ns-input, #agent-app pre, #agent-app code { font-family: var(--mono); }
+#agent-app .ns-title { font-size: var(--t-md); font-weight: 600; }
+#agent-app .ns-agents { border: 0; background: transparent; padding: 0; }
+#agent-app .ns-agents h3 { text-transform: none; letter-spacing: 0; font-size: var(--t-sm); font-weight: 600; color: var(--ink-soft); }
+#agent-app .ns-anode { border: var(--line); border-radius: var(--radius-control); background: var(--sheet); box-shadow: none; }
+#agent-app .ns-aicon { display: none; }
+#agent-app .ns-arole { color: var(--ink-soft); }
+#agent-app .ns-llmbadge { border-radius: var(--radius-control); font-size: var(--t-xs); font-weight: 600; }
+#agent-app .ns-llmbadge.error { color: var(--plum); background: var(--plum-wash); border-color: transparent; }
+#agent-app .ns-llmbadge.real { color: var(--scrub); background: var(--scrub-wash); border-color: transparent; }
+#agent-app .ns-devtoggle { border-radius: var(--radius-control); font-size: var(--t-xs); }
+#agent-app .ns-settings-body, #agent-app [data-ns-slot="settings"] { font-size: var(--t-sm); }
+#agent-app button { border-radius: var(--radius-control); }

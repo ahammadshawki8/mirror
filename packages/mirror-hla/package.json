@@ -1,0 +1,10 @@
+{
+  "name": "mirror-hla",
+  "version": "0.1.0",
+  "description": "Plain-code checks for HLA typing, blood groups and virtual crossmatch, plus synthetic pairs and lab reports.",
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": "./src/index.mjs", "./synthetic": "./src/synthetic.mjs" },
+  "files": ["src"],
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}

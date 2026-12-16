@@ -1,0 +1,78 @@
+/* Hospital desk layout. Tokens come from mirror.css. */
+
+.band {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4);
+  padding: var(--s4) var(--s6);
+  background: var(--sheet); border-bottom: var(--line);
+}
+.identity { display: flex; align-items: center; gap: var(--s3); }
+.identity .mark { width: 40px; height: 40px; flex: none; }
+.hospital-name { font-size: var(--t-lg); font-weight: 700; line-height: 1.2; }
+.hospital-place { font-size: var(--t-sm); color: var(--ink-soft); }
+.session { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s3); }
+.coordinator-form { flex-basis: 100%; display: flex; align-items: end; gap: var(--s3); flex-wrap: wrap; }
+.coordinator-form .field { min-width: 260px; }
+.coordinator-form .problem { color: var(--plum); font-size: var(--t-sm); }
+.band-note { padding: var(--s2) var(--s6); }
+
+.desk {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(340px, 5fr); gap: var(--s6);
+  max-width: 1440px; margin: 0 auto; padding: var(--s6);
+  align-items: start;
+}
+.workspace { display: grid; gap: var(--s6); min-width: 0; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); margin-bottom: var(--s3); flex-wrap: wrap; }
+.lede { color: var(--ink-soft); margin-bottom: var(--s5); }
+
+.intake h1 { font-size: var(--t-xl); }
+.names { display: grid; grid-template-columns: 1fr 1fr 0.8fr; gap: var(--s4); margin-bottom: var(--s4); }
+.intake textarea { min-height: 13rem; }
+
+.review-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); }
+fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: var(--s4); align-content: start; }
+legend { font-weight: 700; margin-bottom: var(--s3); padding: 0; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); }
+.verdict { min-height: 1.6em; margin: var(--s5) 0 var(--s4); font-weight: 600; }
+.verdict.holds { color: var(--scrub); }
+.verdict.breaks { color: var(--plum); }
+.actions { display: flex; gap: var(--s3); flex-wrap: wrap; }
+.field .problem:empty { display: none; }
+
+.pool .count { font-size: var(--t-sm); color: var(--ink-soft); }
+.table-wrap { overflow-x: auto; background: var(--sheet); border: var(--line); border-radius: var(--radius-sheet); }
+.ledger td .who { font-weight: 600; }
+.ledger td .sub { display: block; color: var(--ink-soft); font-size: var(--t-xs); }
+.ledger tr.fresh td { animation: arrive 900ms var(--ease); }
+@keyframes arrive { from { background: var(--scrub-wash); } to { background: transparent; } }
+
+.privacy h2 { font-size: var(--t-lg); margin-bottom: var(--s2); }
+.privacy .lede { margin-bottom: var(--s3); }
+.seen {
+  margin: 0; max-height: 18rem; overflow: auto; white-space: pre-wrap;
+  font-family: var(--mono); font-size: var(--t-xs); line-height: 1.6;
+  background: var(--sheet); border-radius: var(--radius-control); padding: var(--s4);
+}
+.seen mark { background: var(--ceil-wash); color: var(--ink); border-radius: 3px; padding: 0 2px; }
+
+.assistant {
+  position: sticky; top: var(--s5);
+  display: grid; gap: var(--s3);
+  max-height: calc(100vh - 2 * var(--s5)); overflow: auto;
+  padding: var(--s5); background: var(--sheet); border: var(--line); border-radius: var(--radius-sheet);
+}
+.assistant h2 { font-size: var(--t-lg); }
+.assistant-note, #assistant-status { font-size: var(--t-sm); color: var(--ink-soft); }
+.assistant-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+.assistant-settings > summary { cursor: pointer; font-size: var(--t-sm); font-weight: 600; color: var(--ink); }
+.assistant-settings[open] { flex-basis: 100%; }
+
+.foot { padding: var(--s6); color: var(--ink-soft); font-size: var(--t-sm); border-top: var(--line); }
+
+@media (max-width: 1080px) {
+  .desk { grid-template-columns: 1fr; padding: var(--s4); }
+  .assistant { position: static; max-height: none; }
+}
+@media (max-width: 680px) {
+  .band { padding: var(--s4); }
+  .names, .review-grid, .trio { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,89 @@
+// The hospital desk's operations, offered to the intake assistant.
+// agent-manifest.json loads this module through "actions.module"; each name in
+// "actions.agentTools" becomes a model tool called website_<name>.
+// Every action calls the same page method as the page's own buttons.
+import { App } from "./app.js";
+
+const typingSchema = (description) => ({
+  type: "array",
+  maxItems: 12,
+  description,
+  items: { type: "string", minLength: 3, maxLength: 24 },
+});
+
+class SiteActions {
+  static registerActions(actions) {
+    actions.register({
+      name: "read_desk",
+      description:
+        "Read this hospital's desk: the pairs waiting (opaque tokens, blood groups, how many unacceptable antigens, why the donor cannot give directly, status), today's date, the pool version, and whether names and a report are entered for intake. Never contains names. Changes nothing. Call it before answering about the pool and before registering.",
+      effect: "read",
+      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      execute: () => App.page.modelState(),
+    });
+
+    actions.register({
+      name: "read_intake_report",
+      description:
+        "Read the lab report the coordinator pasted, with every name replaced by [RECIPIENT] or [DONOR] by the page. Returns ok false with a reason when no report or no names are entered yet. Changes nothing in the pool.",
+      effect: "read",
+      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      execute: () => App.page.readReport(),
+    });
+
+    actions.register({
+      name: "fill_pair_check",
+      description:
+        "Put the values you read from the report into the page's check form, then run the plain-code check. Copy allele names exactly as written in the report (such as A*02:01), and list unacceptable antigens as antigen names (such as B7, DR4); use an empty list when the report says none. Returns ok true when every value checks out, or the problems by field. Does not register anything.",
+      effect: "write",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["recipient", "donor"],
+        properties: {
+          recipient: {
+            type: "object",
+            additionalProperties: false,
+            required: ["bloodGroup", "typing", "unacceptable"],
+            properties: {
+              bloodGroup: { type: "string", enum: ["O", "A", "B", "AB"], description: "Recipient's ABO group from the report." },
+              typing: typingSchema("Recipient's HLA alleles from the report, one per item."),
+              unacceptable: { type: "array", maxItems: 30, description: "Antigens the report lists as unacceptable, or [] when none.", items: { type: "string", minLength: 2, maxLength: 8 } },
+            },
+          },
+          donor: {
+            type: "object",
+            additionalProperties: false,
+            required: ["bloodGroup", "typing", "age"],
+            properties: {
+              bloodGroup: { type: "string", enum: ["O", "A", "B", "AB"], description: "Donor's ABO group from the report." },
+              typing: typingSchema("Donor's HLA alleles from the report, one per item."),
+              age: { type: "integer", minimum: 0, maximum: 120, description: "Donor's age in years from the report." },
+              renalArteries: { type: "integer", minimum: 1, maximum: 4, description: "Number of renal arteries if the report gives it." },
+              egfr: { type: "integer", minimum: 0, maximum: 200, description: "Donor's eGFR or measured GFR if the report gives it." },
+            },
+          },
+        },
+      },
+      execute: (args) => App.page.fillDraft(args),
+    });
+
+    actions.register({
+      name: "register_pair",
+      description:
+        "Register the pair in the check form with this hospital, after every value checks out. The page takes the names from its own boxes; never ask for them. Pass the poolVersion from the latest read_desk or fill_pair_check result. Returns the pair's token, or ok false with a reason. The coordinator confirms in a dialog first.",
+      effect: "irreversible",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["expectedVersion"],
+        properties: {
+          expectedVersion: { type: "integer", minimum: 0, maximum: 1000000, description: "poolVersion from the latest read_desk or fill_pair_check result." },
+        },
+      },
+      execute: (args) => App.page.register(args.expectedVersion),
+    });
+  }
+}
+
+export const registerActions = SiteActions.registerActions;
