@@ -17,8 +17,9 @@ const out = path.join(root, "dist", `hospital-${id}`);
 const vendor = path.join(root, "vendor/agentic-web/skills/agentify-website");
 if (!existsSync(vendor)) throw new Error("run npm run vendor first");
 
-rmSync(out, { recursive: true, force: true });
+// Empty the folder rather than delete it, so a running wrangler dev keeps watching it.
 mkdirSync(out, { recursive: true });
+for (const name of readdirSync(out)) rmSync(path.join(out, name), { recursive: true, force: true });
 
 const render = (text) => text.replace(/\{\{(\w+)\}\}/g, (_, k) => (k in cfg ? String(cfg[k]) : `{{${k}}}`));
 
@@ -44,7 +45,7 @@ cpSync(path.join(root, "design/mirror.css"), path.join(out, "mirror.css"));
 cpSync(path.join(root, "design/favicon.svg"), path.join(out, "favicon.svg"));
 mkdirSync(path.join(out, "fonts"), { recursive: true });
 const fonts = [
-  ["@fontsource/atkinson-hyperlegible-next", ["400", "500", "600", "700"], "atkinson-hyperlegible-next"],
+  ["@fontsource/atkinson-hyperlegible-next", ["200", "300", "400", "500", "600", "700"], "atkinson-hyperlegible-next"],
   ["@fontsource/atkinson-hyperlegible-mono", ["400", "500"], "atkinson-hyperlegible-mono"],
 ];
 for (const [pkg, weights, stem] of fonts) {
@@ -134,6 +135,8 @@ const csp = [
   "form-action 'self'",
 ].join("; ");
 const headers = [
+  "/*",
+  "  Cache-Control: no-cache",
   ...publicFiles.flatMap((f) => [f, cors]),
   "/runtime/sandbox-worker.js",
   "  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'",

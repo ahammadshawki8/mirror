@@ -124,7 +124,10 @@ function openDialog(content) {
     h.autofocus = true;
     const p = document.createElement("p");
     p.textContent = content.sentence;
-    dialog.append(h, p);
+    const body = document.createElement("div");
+    body.className = "d-body";
+    body.append(h, p);
+    dialog.append(body);
     const entries = Object.entries(content.details);
     if (entries.length) {
       const dl = document.createElement("dl");
@@ -135,7 +138,7 @@ function openDialog(content) {
         dd.textContent = String(v);
         dl.append(dt, dd);
       }
-      dialog.append(dl);
+      body.append(dl);
     }
     const exact = document.createElement("details");
     const sum = document.createElement("summary");
@@ -144,6 +147,7 @@ function openDialog(content) {
     pre.textContent = content.exact;
     exact.append(sum, pre);
     if (!entries.length) exact.open = true;
+    body.append(exact);
     const actions = document.createElement("div");
     actions.className = "actions";
     const yes = document.createElement("button");
@@ -151,11 +155,11 @@ function openDialog(content) {
     yes.textContent = content.confirm;
     yes.addEventListener("click", () => dialog.close("confirm"));
     const no = document.createElement("button");
-    no.className = "btn quiet";
+    no.className = "btn ghost";
     no.textContent = content.decline;
     no.addEventListener("click", () => dialog.close("decline"));
-    actions.append(yes, no);
-    dialog.append(exact, actions);
+    actions.append(no, yes);
+    dialog.append(actions);
     dialog.addEventListener("close", () => {
       dialog.remove();
       resolve(dialog.returnValue === "confirm");
