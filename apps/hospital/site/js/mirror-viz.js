@@ -59,14 +59,14 @@ export function buildMirror(pair, { animate = true, compact = false, width } = {
   const ny = compact ? 46 : 58;
   svg.append(el("text", { x: cx - off, y: ny, class: "m-num", "text-anchor": "end" }, pair.recipient.bloodGroup || "?"));
   svg.append(el("text", { x: cx + off, y: ny, class: "m-num", "text-anchor": "start" }, pair.donor.bloodGroup || "?"));
-  svg.append(el("text", { x: cx - off, y: ny + 22, class: "m-cap", "text-anchor": "end" }, "Recipient, blood group"));
-  svg.append(el("text", { x: cx + off, y: ny + 22, class: "m-cap", "text-anchor": "start" }, "Donor, blood group"));
+  svg.append(el("text", { x: cx - off, y: ny + 22, class: "m-cap", "text-anchor": "end" }, "Recipient"));
+  svg.append(el("text", { x: cx + off, y: ny + 22, class: "m-cap", "text-anchor": "start" }, "Donor"));
 
   // donor's blood flowing toward the recipient, crossing the mirror
   const ay = ny - 14;
   const fx = off - 26;
   svg.append(el("path", { d: `M ${cx + fx} ${ay} L ${cx - fx} ${ay}`, class: `m-flow ${aboOk ? "ok" : "no"}` }));
-  svg.append(el("path", { d: `M ${cx - fx + 8} ${ay - 5} L ${cx - fx} ${ay} L ${cx - fx + 8} ${ay + 5}`, class: `m-flow ${aboOk ? "ok" : "no"}` }));
+  svg.append(el("path", { d: `M ${cx - fx + 8} ${ay - 5} L ${cx - fx} ${ay} L ${cx - fx + 8} ${ay + 5}`, class: `m-flow head ${aboOk ? "ok" : "no"}` }));
   if (!aboOk) {
     svg.append(el("path", { d: `M ${cx - 6} ${ay - 6} L ${cx + 6} ${ay + 6} M ${cx + 6} ${ay - 6} L ${cx - 6} ${ay + 6}`, class: "m-cross" }));
   }

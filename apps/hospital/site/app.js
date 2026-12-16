@@ -4,6 +4,8 @@
 import { checkPair, parseAllele, alleleToAntigen } from "./js/mirror-hla/index.mjs";
 import { redact } from "./js/mirror-hla/redact.mjs";
 import { buildMirror, describe, dotField } from "./js/mirror-viz.js";
+import { readReportFile, makePdf, toCsv, download } from "./js/files.js";
+import { toast, countUp, initTooltips, initPalette } from "./js/ui.js";
 
 const $ = (s) => document.querySelector(s);
 const list = (text) =>
@@ -11,8 +13,11 @@ const list = (text) =>
     .split(/[\s,;|]+/)
     .map((x) => x.trim())
     .filter(Boolean);
-const VIEWS = { intake: "New pair", pool: "Pairs waiting", privacy: "What the assistant saw" };
+const VIEWS = { overview: "Overview", intake: "New pair", pool: "Pairs", privacy: "Privacy" };
 const ABO = { O: ["O", "A", "B", "AB"], A: ["A", "AB"], B: ["B", "AB"], AB: ["AB"] };
+const GROUPS = ["O", "A", "B", "AB"];
+const daysAgo = (iso) => Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 86400000));
+const aboBlocked = (p) => !ABO[p.donor.bloodGroup].includes(p.recipient.bloodGroup);
 
 class DeskPage {
   constructor() {
@@ -20,6 +25,10 @@ class DeskPage {
     this.lastSeen = "";
     this.freshToken = null;
     this.selected = null;
+    this.filter = "all";
+    this.query = "";
+    this.docView = "original";
+    this.fileName = "";
   }
 
   // ---------- loading and rendering ----------
@@ -32,117 +41,188 @@ class DeskPage {
   }
 
   render() {
-    const { mode, pairs } = this.state;
-    const live = mode === "coordinator";
+    const live = this.state.mode === "coordinator";
     $("#mode-label").textContent = live ? "Live pool" : "Demo sandbox";
     $("#mode-label").classList.toggle("live", live);
-    $("#mode-hint").textContent = live
-      ? "Signed in as this hospital's coordinator. Changes are real for this pool."
-      : "Synthetic patients, private to your browser for two days.";
+    $("#mode-hint").textContent = live ? "Signed in as coordinator" : "Demo sandbox";
     $("#reset-demo").hidden = live;
-    const active = pairs.filter((p) => p.status !== "withdrawn");
-    $("#pool-count").textContent = String(active.length);
-    this.renderVitals(active);
+    $("#pool-count").textContent = String(this.active().length);
+    this.renderOverview();
     this.renderList();
     this.renderDetail();
   }
 
-  renderVitals(active) {
-    const abo = active.filter((p) => !ABO[p.donor.bloodGroup].includes(p.recipient.bloodGroup)).length;
-    const days = active.map((p) => Math.max(0, Math.round((Date.now() - Date.parse(p.createdAt)) / 86400000)));
+  active() {
+    return this.state.pairs.filter((p) => p.status !== "withdrawn");
+  }
+
+  renderOverview() {
+    const active = this.active();
+    const abo = active.filter(aboBlocked).length;
+    const longest = active.length ? Math.max(...active.map((p) => daysAgo(p.createdAt))) : 0;
     const vitals = [
-      [active.length, "", "pairs waiting for a match"],
-      [abo, "", "blocked by blood group"],
-      [active.length - abo, "", "blocked by antibodies"],
-      [days.length ? Math.max(...days) : 0, "days", "longest wait in this pool"],
+      [active.length, "", "Pairs waiting", "var(--teal)"],
+      [abo, "", "Blocked by blood group", "var(--coral)"],
+      [active.length - abo, "", "Blocked by antibodies", "var(--waits)"],
+      [longest, "days", "Longest wait", "var(--human)"],
     ];
-    $("#vitals").replaceChildren(
-      ...vitals.map(([n, unit, label]) => {
-        const d = document.createElement("div");
-        d.className = "vital";
-        const num = document.createElement("div");
-        num.className = "numeral";
-        num.textContent = String(n);
-        if (unit) {
-          const s = document.createElement("small");
-          s.textContent = unit;
-          num.append(s);
-        }
-        const p = document.createElement("p");
-        p.textContent = label;
-        d.append(num, p);
-        return d;
+    const box = $("#vitals");
+    if (box.children.length !== 4) {
+      box.replaceChildren(
+        ...vitals.map(() => {
+          const d = document.createElement("div");
+          d.className = "vital";
+          d.innerHTML = `<div class="numeral"></div><p></p><span class="bar"></span>`;
+          return d;
+        }),
+      );
+    }
+    vitals.forEach(([n, unit, label, color], i) => {
+      const d = box.children[i];
+      d.style.setProperty("--vital-color", color);
+      const num = d.querySelector(".numeral");
+      if (!num.querySelector("small") && unit) {
+        const s = document.createElement("small");
+        s.textContent = unit;
+        num.append(s);
+      }
+      countUp(num, n);
+      d.querySelector("p").textContent = label;
+    });
+
+    // recipient blood group (rows) against their own donor's (columns)
+    const t = document.createElement("table");
+    t.innerHTML = `<thead><tr><th></th>${GROUPS.map((g) => `<th>${g}</th>`).join("")}</tr></thead>`;
+    const tb = document.createElement("tbody");
+    GROUPS.forEach((rg, ri) => {
+      const tr = document.createElement("tr");
+      const th = document.createElement("th");
+      th.textContent = rg;
+      tr.append(th);
+      GROUPS.forEach((dg, ci) => {
+        const td = document.createElement("td");
+        const n = active.filter((p) => p.recipient.bloodGroup === rg && p.donor.bloodGroup === dg).length;
+        const blocked = !ABO[dg].includes(rg);
+        td.textContent = n ? String(n) : "";
+        td.className = n ? (blocked ? "abo" : "ab") : "zero";
+        td.style.animationDelay = `${(ri * 4 + ci) * 25}ms`;
+        td.title = `Recipient ${rg}, donor ${dg}: ${n} pair${n === 1 ? "" : "s"}${blocked ? ", blocked by blood group" : ""}`;
+        tr.append(td);
+      });
+      tb.append(tr);
+    });
+    t.append(tb);
+    const cap = document.createElement("caption");
+    cap.className = "axis";
+    cap.textContent = "Recipient group down, donor group across";
+    cap.style.captionSide = "bottom";
+    t.append(cap);
+    $("#matrix").replaceChildren(t);
+
+    const items = [...this.state.pairs].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 8);
+    $("#activity").replaceChildren(
+      ...items.map((p, i) => {
+        const li = document.createElement("li");
+        if (p.status === "withdrawn") li.className = "out";
+        li.style.animationDelay = `${i * 40}ms`;
+        const s = document.createElement("span");
+        s.textContent = `${p.recipientName} and ${p.donorName}`;
+        const time = document.createElement("time");
+        const d = daysAgo(p.createdAt);
+        time.textContent = `${p.status === "withdrawn" ? "Withdrawn" : "Registered"} ${d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`}, ${p.token}`;
+        li.append(s, time);
+        return li;
       }),
     );
   }
 
-  renderList() {
-    const rows = this.state.pairs.map((p) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = `row${p.token === this.freshToken ? " fresh" : ""}`;
-      b.setAttribute("role", "listitem");
-      b.setAttribute("aria-selected", String(p.token === this.selected));
-      const block = !ABO[p.donor.bloodGroup].includes(p.recipient.bloodGroup);
-      const days = Math.max(0, Math.round((Date.now() - Date.parse(p.createdAt)) / 86400000));
-      b.innerHTML = `
-        ${statusGlyph(p.status)}
-        <span class="tok"></span>
-        <span class="glyph${block ? " block" : ""}" title="Recipient group, donor group"><b></b><i></i><b></b></span>
-        <span class="who"><strong></strong><span></span></span>
-        <span class="age"></span>`;
-      b.querySelector(".tok").textContent = p.token;
-      const [g1, g2] = b.querySelectorAll(".glyph b");
-      g1.textContent = p.recipient.bloodGroup;
-      g2.textContent = p.donor.bloodGroup;
-      const w = b.querySelector(".who");
-      w.querySelector("strong").textContent = p.recipientName;
-      w.querySelector("span").textContent = `${p.donorName}, ${p.relation}`;
-      b.title = `${p.recipientName} and ${p.donorName}: ${this.whyIncompatible(p)}`;
-      b.querySelector(".age").textContent = days === 0 ? "Today" : `${days}d`;
-      b.addEventListener("click", () => {
-        this.selected = p.token;
-        this.renderList();
-        this.renderDetail();
-      });
-      return b;
+  visiblePairs() {
+    const q = this.query.toLowerCase();
+    return this.state.pairs.filter((p) => {
+      if (this.filter === "abo" && !aboBlocked(p)) return false;
+      if (this.filter === "antibody" && aboBlocked(p)) return false;
+      if (!q) return true;
+      return [p.token, p.recipientName, p.donorName, p.relation, p.recipient.bloodGroup, p.donor.bloodGroup].join(" ").toLowerCase().includes(q);
     });
-    $("#pool-list").replaceChildren(...rows);
+  }
+
+  renderList() {
+    const pairs = this.visiblePairs();
+    if (!pairs.length) {
+      const e = document.createElement("p");
+      e.className = "list-empty";
+      e.textContent = this.state.pairs.length ? "No pair matches" : "No pairs yet";
+      $("#pool-list").replaceChildren(e);
+      return;
+    }
+    $("#pool-list").replaceChildren(
+      ...pairs.map((p, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `row${p.token === this.freshToken ? " fresh" : ""}${p.status === "withdrawn" ? " gone" : ""}`;
+        b.style.animationDelay = `${i * 30}ms`;
+        b.setAttribute("role", "listitem");
+        b.setAttribute("aria-selected", String(p.token === this.selected));
+        b.innerHTML = `${statusGlyph(p.status)}<span class="glyph${aboBlocked(p) ? " block" : ""}"><b></b><i></i><b></b></span><span class="who"><strong></strong><span></span></span><span class="age"></span>`;
+        const [g1, g2] = b.querySelectorAll(".glyph b");
+        g1.textContent = p.recipient.bloodGroup;
+        g2.textContent = p.donor.bloodGroup;
+        b.querySelector(".who strong").textContent = p.recipientName;
+        b.querySelector(".who span").innerHTML = `<b class="tok"></b>`;
+        b.querySelector(".who span").append(` ${p.donorName}, ${p.relation}`);
+        b.querySelector(".who .tok").textContent = p.token;
+        b.title = `${p.recipientName} and ${p.donorName}: ${this.whyIncompatible(p)}`;
+        const d = daysAgo(p.createdAt);
+        b.querySelector(".age").textContent = d === 0 ? "Today" : `${d}d`;
+        b.addEventListener("click", () => {
+          this.selected = p.token;
+          for (const r of document.querySelectorAll("#pool-list .row")) r.setAttribute("aria-selected", String(r === b));
+          this.renderDetail();
+        });
+        return b;
+      }),
+    );
   }
 
   renderDetail() {
     const box = $("#pool-detail");
-    const p = this.state.pairs.find((x) => x.token === this.selected) || this.state.pairs[0];
+    const p = this.state.pairs.find((x) => x.token === this.selected) || this.visiblePairs()[0];
     if (!p) {
-      box.innerHTML = `<p class="d-empty">No pairs yet. Register one from New pair.</p>`;
+      box.innerHTML = `<p class="d-empty">Select a pair</p>`;
       return;
     }
     if (!this.selected) this.selected = p.token;
     const { svg, conflicts, aboOk } = buildMirror(p, { compact: true });
     box.innerHTML = `
-      <div class="d-head"><p class="mono"></p><h2></h2></div>
+      <div class="d-head"><p></p><h2></h2></div>
       <div class="d-mirror"></div>
-      <p class="d-say"></p>
       <dl class="d-props">
-        <dt>Recipient</dt><dd class="r"></dd>
-        <dt>Antibodies against</dt><dd class="u"></dd>
+        <dt>Why not direct</dt><dd class="y"></dd>
+        <dt>Antibodies</dt><dd class="u"></dd>
         <dt>Donor antigens</dt><dd class="d"></dd>
+        <dt>Donor</dt><dd class="a"></dd>
         <dt>Status</dt><dd class="s"></dd>
-      </dl>`;
+      </dl>
+      <div class="d-actions">
+        <button class="btn sm" type="button" data-act="pdf"><svg class="icon"><use href="#i-pdf"/></svg>Summary PDF</button>
+        <button class="btn sm ghost danger" type="button" data-act="withdraw"><svg class="icon"><use href="#i-trash"/></svg>Withdraw</button>
+      </div>`;
     box.querySelector(".d-head p").textContent = p.token;
     box.querySelector(".d-head h2").textContent = `${p.recipientName} and ${p.donorName}`;
     box.querySelector(".d-mirror").append(svg);
-    box.querySelector(".d-say").textContent = `${describe(p, conflicts, aboOk)} In the exchange, another pair's donor can reach ${p.recipientName.split(" ")[0]}.`;
-    box.querySelector(".r").textContent = `Group ${p.recipient.bloodGroup}, ${p.recipient.antigens.length} antigens typed`;
-    box.querySelector(".u").replaceChildren(...(p.recipient.unacceptable.length ? p.recipient.unacceptable.map((a) => chip(a, conflicts.includes(a) ? "breaks" : "plain")) : [text("None")]));
+    box.querySelector(".y").textContent = aboOk ? `Antibodies against ${conflicts.join(", ") || "a donor antigen"}` : `Blood group ${p.donor.bloodGroup} to ${p.recipient.bloodGroup}`;
+    box.querySelector(".u").replaceChildren(...(p.recipient.unacceptable.length ? p.recipient.unacceptable.map((a) => chip(a, conflicts.includes(a) ? "breaks" : "plain")) : [document.createTextNode("None")]));
     box.querySelector(".d").replaceChildren(...p.donor.antigens.map((a) => chip(a, conflicts.includes(a) ? "breaks" : "plain")));
+    box.querySelector(".a").textContent = `${capital(p.relation)}, age ${p.donor.age}${p.donor.egfr ? `, eGFR ${p.donor.egfr}` : ""}`;
     box.querySelector(".s").innerHTML = statusMark(p.status);
+    box.querySelector('[data-act="pdf"]').addEventListener("click", () => this.downloadSummary(p));
+    const w = box.querySelector('[data-act="withdraw"]');
+    if (p.status === "withdrawn") w.remove();
+    else w.addEventListener("click", () => this.withdraw(p));
   }
 
   whyIncompatible(p) {
-    if (!ABO[p.donor.bloodGroup].includes(p.recipient.bloodGroup)) {
-      return `Group ${p.donor.bloodGroup} cannot give to ${p.recipient.bloodGroup}`;
-    }
+    if (aboBlocked(p)) return `Group ${p.donor.bloodGroup} cannot give to ${p.recipient.bloodGroup}`;
     const hit = p.donor.antigens.filter((a) => p.recipient.unacceptable.includes(a));
     return hit.length ? `Antibodies against ${hit.join(", ")}` : "Checked by the lab";
   }
@@ -176,16 +256,74 @@ class DeskPage {
 
   readReport() {
     const report = $("#report").value.trim();
-    if (!report) return { ok: false, reason: "No report is pasted yet. Ask the coordinator to paste it or press Load today's report." };
+    if (!report) return { ok: false, reason: "No report is loaded yet. Ask the coordinator to upload or paste it." };
     if (!$("#recipient-name").value.trim() || !$("#donor-name").value.trim()) {
       return { ok: false, reason: "Enter the recipient's and donor's names in the page's boxes first, so they can be removed before you read the report." };
     }
     const text = this.redactedReport();
     this.lastSeen = text;
-    renderSeen(text);
-    $("#review-status").innerHTML = `${glyph("s-half")}<span>Assistant is reading</span>`;
-    $("#review-status").className = "mark waits";
+    renderTagged($("#seen"), text);
+    this.setDocView("assistant");
+    setStatus("waits", "s-half", "Assistant is reading");
     return { ok: true, report: text, note: "Names were replaced with [RECIPIENT], [DONOR] or [FAMILY NAME] on this page." };
+  }
+
+  // ---------- the report document ----------
+
+  setReport(text, fileName = "") {
+    $("#report").value = text;
+    this.fileName = fileName;
+    const pill = $("#file-pill");
+    pill.hidden = !fileName;
+    pill.textContent = fileName;
+    const card = $("#drop-zone");
+    card.classList.toggle("has-report", Boolean(text.trim()));
+    $("#drop-empty").hidden = Boolean(text.trim());
+    $("#report").hidden = true;
+    this.setDocView("original");
+    card.style.setProperty("--scan-h", `${card.querySelector(".doc-body").clientHeight}px`);
+    card.classList.remove("scanning");
+    void card.offsetWidth;
+    if (text.trim()) card.classList.add("scanning");
+  }
+
+  setDocView(view) {
+    this.docView = view;
+    for (const b of document.querySelectorAll("[data-docview]")) b.setAttribute("aria-selected", String(b.dataset.docview === view));
+    const text = $("#report").value;
+    const pre = $("#doc-view");
+    pre.hidden = !text.trim() || !$("#report").hidden;
+    if (pre.hidden) return;
+    if (view === "assistant") renderTagged(pre, this.redactedReport());
+    else renderNames(pre, text, [$("#recipient-name").value, $("#donor-name").value]);
+  }
+
+  startPaste() {
+    go("intake");
+    $("#drop-empty").hidden = true;
+    $("#doc-view").hidden = true;
+    const ta = $("#report");
+    ta.hidden = false;
+    $("#drop-zone").classList.add("has-report");
+    ta.focus();
+  }
+
+  async takeFiles(files) {
+    const picked = [...files].slice(0, 4);
+    if (!picked.length) return;
+    go("intake");
+    const texts = [];
+    for (const f of picked) {
+      try {
+        texts.push(await readReportFile(f));
+      } catch (e) {
+        toast(e.message, "breaks");
+      }
+    }
+    if (!texts.length) return;
+    this.setReport(texts.join("\n\n"), picked.length === 1 ? picked[0].name : `${picked.length} files`);
+    toast(`Read ${picked.length === 1 ? picked[0].name : `${picked.length} files`}`);
+    if (!$("#recipient-name").value.trim()) setTimeout(() => $("#recipient-name").focus(), 400);
   }
 
   // ---------- the reading pane ----------
@@ -226,7 +364,6 @@ class DeskPage {
       if (slot) slot.textContent = "";
     }
     const verdict = $("#verdict");
-    const status = $("#review-status");
     if (!result.ok) {
       for (const p of result.problems) {
         const field = document.querySelector(`#review [data-for="${p.field}"]`);
@@ -237,29 +374,25 @@ class DeskPage {
         }
       }
       const human = result.problems.some((p) => p.needsHuman);
-      verdict.textContent = human
-        ? `${result.problems.length} value${result.problems.length === 1 ? "" : "s"} need${result.problems.length === 1 ? "s" : ""} you. The lab's serology settles it.`
-        : `${result.problems.length} value${result.problems.length === 1 ? "" : "s"} to fix before this pair can be registered.`;
+      const n = result.problems.length;
+      verdict.textContent = human ? `${n} value${n === 1 ? "" : "s"} need${n === 1 ? "s" : ""} you` : `${n} value${n === 1 ? "" : "s"} to fix`;
       verdict.className = "verdict breaks";
-      status.innerHTML = `${glyph(human ? "s-warn" : "s-off")}<span>${human ? "Needs a person" : "Needs fixing"}</span>`;
-      status.className = `mark ${human ? "human" : "breaks"}`;
+      setStatus(human ? "human" : "breaks", human ? "s-warn" : "s-off", human ? "Needs a person" : "Needs fixing");
       $("#register-pair").disabled = true;
       this.drawMirror(partialPair(draft));
       return { ok: false, problems: result.problems, poolVersion: this.state.version };
     }
     this.drawMirror(result.pair);
     if (result.pair.directCompatible) {
-      verdict.textContent = "This donor can give to their own recipient directly. The pair does not need the exchange.";
+      verdict.textContent = "Directly compatible: no exchange needed";
       verdict.className = "verdict breaks";
-      status.innerHTML = `${glyph("s-off")}<span>Not for the exchange</span>`;
-      status.className = "mark breaks";
+      setStatus("breaks", "s-off", "Not for the exchange");
       $("#register-pair").disabled = true;
       return { ok: false, problems: [{ field: "donor", reason: "Directly compatible: no exchange needed." }], poolVersion: this.state.version };
     }
-    verdict.textContent = "Every value checks out. This donor cannot give to their own person, so the pair can join the exchange.";
+    verdict.textContent = "Every value checks out";
     verdict.className = "verdict holds";
-    status.innerHTML = `${glyph("s-done")}<span>Ready to register</span>`;
-    status.className = "mark holds";
+    setStatus("holds", "s-done", "Ready to register");
     $("#register-pair").disabled = false;
     return {
       ok: true,
@@ -272,12 +405,11 @@ class DeskPage {
   }
 
   drawMirror(pair) {
-    const stage = $("#mirror");
     if (!pair || (!pair.donor.antigens.length && !pair.recipient.unacceptable.length && !pair.recipient.bloodGroup)) {
       emptyMirror();
       return;
     }
-    stage.replaceChildren(buildMirror(pair).svg);
+    $("#mirror").replaceChildren(buildMirror(pair, { width: 540 }).svg);
   }
 
   /** The read-only check that registering runs first. The dialog shows its details. */
@@ -311,49 +443,127 @@ class DeskPage {
     await this.load();
     clearIntake();
     go("pool");
+    toast(`Registered as ${out.token}`);
     return { ok: true, token: out.token, poolVersion: this.state.version, note: "Registered on this hospital's server. Only the token will ever leave it." };
+  }
+
+  async withdraw(p) {
+    const { confirmAction } = await import("./site.js");
+    const ok = await confirmAction({
+      title: `Withdraw ${p.token}?`,
+      sentence: "The pair leaves this hospital's pool and will not be offered to the exchange.",
+      details: { Pair: `${p.recipientName} and ${p.donorName}` },
+      confirm: "Withdraw the pair",
+      decline: "Keep it",
+      exact: `withdraw ${p.token}`,
+    });
+    if (!ok) return;
+    const res = await fetch(`/api/pairs/${p.token}/withdraw`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ expectedVersion: this.state.version }),
+    });
+    const out = await res.json();
+    if (!out.ok) return toast(out.reason, "breaks");
+    await this.load();
+    toast(`${p.token} withdrawn`);
   }
 
   async resetDemo() {
     await fetch("/api/sandbox/reset", { method: "POST", credentials: "same-origin" });
     clearIntake();
     this.selected = null;
-    return this.load();
+    await this.load();
+    toast("Demo started again with fresh synthetic pairs");
+  }
+
+  async fetchSample() {
+    return (await fetch("/api/intake/sample", { credentials: "same-origin" })).json();
   }
 
   async loadSample() {
-    const s = await (await fetch("/api/intake/sample", { credentials: "same-origin" })).json();
+    const s = await this.fetchSample();
     $("#recipient-name").value = s.recipientName;
     $("#donor-name").value = s.donorName;
     $("#relation").value = s.relation;
-    $("#report").value = s.report;
-    $("#report-meta").textContent = ["Tabular lab report", "Narrative lab report", "Compact lab printout"][s.style] || "Lab report";
     go("intake");
+    this.setReport(s.report, ["tabular-report.txt", "narrative-report.txt", "lab-printout.txt"][s.style] || "report.txt");
     return { ok: true };
+  }
+
+  async downloadSamplePdf() {
+    const s = await this.fetchSample();
+    const surname = s.recipientName.split(" ").pop().toLowerCase();
+    download(makePdf(s.report.split("\n"), { title: `${this.state.hospital?.name || "Hospital"} histocompatibility lab` }), `lab-report-${surname}.pdf`);
+    toast("Sample lab report downloaded. Drop it on New pair.");
+  }
+
+  downloadSummary(p) {
+    const lines = [
+      `Pair ${p.token}`,
+      `Registered ${p.createdAt.slice(0, 10)}, status ${p.status}`,
+      "",
+      `Recipient   ${p.recipientName}`,
+      `  Blood group ${p.recipient.bloodGroup}`,
+      `  HLA typing  ${p.recipient.typing.join(", ")}`,
+      `  Antibodies  ${p.recipient.unacceptable.join(", ") || "none"}`,
+      "",
+      `Donor       ${p.donorName} (${p.relation})`,
+      `  Blood group ${p.donor.bloodGroup}, age ${p.donor.age}${p.donor.egfr ? `, eGFR ${p.donor.egfr}` : ""}`,
+      `  HLA typing  ${p.donor.typing.join(", ")}`,
+      "",
+      `Why not direct: ${this.whyIncompatible(p)}`,
+    ];
+    download(makePdf(lines, { title: `${this.state.hospital?.name || "Hospital"}: pair summary` }), `pair-${p.token}.pdf`);
+    toast(`Summary for ${p.token} downloaded`);
+  }
+
+  exportCsv() {
+    const rows = [["token", "status", "registered", "recipient", "recipient_group", "antibodies", "donor", "relation", "donor_group", "donor_age", "why_not_direct"]];
+    for (const p of this.state.pairs) {
+      rows.push([p.token, p.status, p.createdAt.slice(0, 10), p.recipientName, p.recipient.bloodGroup, p.recipient.unacceptable.join(" "), p.donorName, p.relation, p.donor.bloodGroup, p.donor.age, this.whyIncompatible(p)]);
+    }
+    download(new Blob([toCsv(rows)], { type: "text/csv" }), `mirror-pool-${this.state.hospital?.code || "hospital"}-${new Date().toISOString().slice(0, 10)}.csv`);
+    toast(`Exported ${this.state.pairs.length} pairs`);
   }
 }
 
 // ---------- helpers ----------
 
+function setStatus(cls, glyphId, label) {
+  const s = $("#review-status");
+  s.innerHTML = `${glyph(glyphId)}<span></span>`;
+  s.querySelector("span").textContent = label;
+  s.className = `mark ${cls}`;
+}
+
 function partialPair(draft) {
   const ag = (t) => [...new Set(t.map((a) => alleleToAntigen(a)).filter((x) => x.ok).map((x) => x.antigen))];
-  const un = draft.recipient.unacceptable.map((x) => x.trim()).filter(Boolean);
   return {
-    recipient: { bloodGroup: draft.recipient.bloodGroup, unacceptable: un },
+    recipient: { bloodGroup: draft.recipient.bloodGroup, unacceptable: draft.recipient.unacceptable },
     donor: { bloodGroup: draft.donor.bloodGroup, antigens: ag(draft.donor.typing) },
   };
 }
 
 function renderChips() {
-  renderAntibodyChips();
+  const donor = new Set(list($("#d-typing").value).map((a) => alleleToAntigen(a)).filter((x) => x.ok).map((x) => x.antigen));
+  const ab = document.querySelector("[data-antibodies]");
+  ab.replaceChildren(
+    ...list($("#r-unacceptable").value).map((x) => {
+      const c = chip(x, donor.has(x) ? "breaks" : "plain");
+      c.title = donor.has(x) ? `The donor carries ${x}` : "Antibody target";
+      return c;
+    }),
+  );
   for (const box of document.querySelectorAll("[data-chips]")) {
-    const items = list(document.getElementById(box.dataset.chips).value);
     box.replaceChildren(
-      ...items.map((a) => {
+      ...list(document.getElementById(box.dataset.chips).value).map((a, i) => {
         const parsed = parseAllele(a);
         const ag = parsed.ok ? alleleToAntigen(parsed.value) : parsed;
         const cls = !parsed.ok ? "breaks" : ag.ok ? "holds" : ag.ambiguous ? "human" : "breaks";
         const c = chip(parsed.ok ? (ag.ok ? ag.antigen : parsed.value) : a, cls);
+        c.style.animationDelay = `${i * 25}ms`;
         c.title = parsed.ok ? `${parsed.value}: ${ag.ok ? `antigen ${ag.antigen}` : ag.reason}` : parsed.reason;
         return c;
       }),
@@ -361,26 +571,36 @@ function renderChips() {
   }
 }
 
-function renderAntibodyChips() {
-  const box = document.querySelector("[data-antibodies]");
-  if (!box) return;
-  const donor = new Set(list($("#d-typing").value).map((a) => alleleToAntigen(a)).filter((x) => x.ok).map((x) => x.antigen));
-  box.replaceChildren(
-    ...list($("#r-unacceptable").value).map((x) => {
-      const c = chip(x, donor.has(x) ? "breaks" : "plain");
-      c.title = donor.has(x) ? `The donor carries ${x}: this antibody blocks the donor` : "Antibody target";
-      return c;
-    }),
-  );
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function renderNames(pre, text, names) {
+  pre.replaceChildren();
+  const parts = names.flatMap((n) => [n.trim(), ...n.trim().split(/\s+/).filter((w) => w.length >= 3)]).filter(Boolean).sort((a, b) => b.length - a.length);
+  if (!parts.length) {
+    pre.textContent = text;
+    return;
+  }
+  const re = new RegExp(`(?<![\\p{L}])(${parts.map(escapeRe).join("|")})(?![\\p{L}])`, "giu");
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    pre.append(document.createTextNode(text.slice(last, m.index)));
+    const s = document.createElement("span");
+    s.className = "nm";
+    s.textContent = m[0];
+    pre.append(s);
+    last = m.index + m[0].length;
+  }
+  pre.append(document.createTextNode(text.slice(last)));
 }
 
-function renderSeen(textValue) {
-  const pre = $("#seen");
+function renderTagged(pre, text) {
   pre.replaceChildren();
-  for (const part of textValue.split(/(\[RECIPIENT\]|\[DONOR\]|\[FAMILY NAME\])/)) {
+  let i = 0;
+  for (const part of text.split(/(\[RECIPIENT\]|\[DONOR\]|\[FAMILY NAME\])/)) {
     if (/^\[(RECIPIENT|DONOR|FAMILY NAME)\]$/.test(part)) {
       const s = document.createElement("span");
       s.className = "tag";
+      s.style.animationDelay = `${i++ * 70}ms`;
       s.textContent = part;
       pre.append(s);
     } else pre.append(document.createTextNode(part));
@@ -391,45 +611,57 @@ function emptyMirror() {
   const wrap = document.createElement("div");
   wrap.className = "empty";
   const p = document.createElement("p");
-  p.textContent = "The Mirror appears once the values are read";
-  const s = document.createElement("span");
-  s.textContent = "Recipient on the left, donor on the right. A thread crosses the mirror wherever an antibody meets a donor antigen.";
-  wrap.append(dotField(), p, s);
+  p.textContent = "Appears when the values are read";
+  wrap.append(dotField({ height: 130 }), p);
   $("#mirror").replaceChildren(wrap);
 }
 
 function clearIntake() {
-  for (const sel of ["#recipient-name", "#donor-name", "#relation", "#report", "#r-blood", "#r-typing", "#r-unacceptable", "#d-blood", "#d-typing", "#d-age", "#d-arteries", "#d-egfr"]) {
-    $(sel).value = "";
-  }
+  for (const sel of ["#recipient-name", "#donor-name", "#relation", "#r-blood", "#r-typing", "#r-unacceptable", "#d-blood", "#d-typing", "#d-age", "#d-arteries", "#d-egfr"]) $(sel).value = "";
   for (const f of document.querySelectorAll("#review [data-problem]")) f.removeAttribute("data-problem");
   for (const s of document.querySelectorAll("#review .problem")) s.textContent = "";
+  App.page.setReport("", "");
   renderChips();
-  $("#verdict").textContent = "The assistant can read the report and fill these values. Plain code checks each one.";
+  $("#verdict").textContent = "Waiting for values";
   $("#verdict").className = "verdict";
   $("#review-status").textContent = "Nothing read yet";
   $("#review-status").className = "mark";
-  $("#report-meta").textContent = "Paste it as it arrived, in any lab's format";
   $("#register-pair").disabled = true;
   emptyMirror();
 }
 
+let currentView = null;
 function go(view) {
-  if (!VIEWS[view]) view = "intake";
+  if (!VIEWS[view]) view = "overview";
   if (location.hash !== `#${view}`) history.replaceState(null, "", `#${view}`);
-  for (const v of document.querySelectorAll(".view")) v.hidden = v.dataset.view !== view;
-  for (const a of document.querySelectorAll(".nav-item")) {
-    if (a.dataset.view === view) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
+  if (view !== currentView) {
+    for (const v of document.querySelectorAll(".view")) {
+      const on = v.dataset.view === view;
+      v.hidden = !on;
+      if (on) {
+        v.classList.remove("entering");
+        void v.offsetWidth;
+        v.classList.add("entering");
+      }
+    }
+    currentView = view;
   }
+  let active = null;
+  for (const a of document.querySelectorAll(".nav-item")) {
+    if (a.dataset.view === view) {
+      a.setAttribute("aria-current", "page");
+      active = a;
+    } else a.removeAttribute("aria-current");
+  }
+  if (active) $(".nav-ink").style.transform = `translateY(${active.offsetTop}px)`;
   $("#crumb").textContent = VIEWS[view];
 }
 
 const glyph = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 function statusGlyph(status) {
-  const map = { waiting: ["s-dash", "waits"], proposed: ["s-half", "waits"], confirmed: ["s-done", "holds"], withdrawn: ["s-off", ""] };
+  const map = { waiting: ["s-dash", "waits"], proposed: ["s-half", "waits"], confirmed: ["s-done", "holds"], withdrawn: ["s-off", "ink-3"] };
   const [id, cls] = map[status] || map.waiting;
-  return `<svg class="st mark ${cls}" style="color:var(--${cls || "ink-3"})" aria-label="${status}"><use href="#${id}"/></svg>`;
+  return `<svg class="st" style="color:var(--${cls})" aria-label="${status}"><use href="#${id}"/></svg>`;
 }
 function statusMark(status) {
   const words = { waiting: ["s-dash", "waits", "Waiting for a match"], proposed: ["s-half", "waits", "In a proposed loop"], confirmed: ["s-done", "holds", "Loop confirmed"], withdrawn: ["s-off", "", "Withdrawn"] };
@@ -442,8 +674,8 @@ function chip(textValue, cls = "") {
   c.textContent = textValue;
   return c;
 }
-const text = (t) => document.createTextNode(t);
 const capital = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const typing = (el) => el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable || el.closest("#agent-app"));
 
 export class App {
   static page = new DeskPage();
@@ -451,11 +683,55 @@ export class App {
 
 if (typeof window !== "undefined") {
   const page = App.page;
-  go(location.hash.slice(1));
+  document.body.classList.add("boot");
+  const dateFmt = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  $("#today").textContent = dateFmt.format(new Date());
   emptyMirror();
+  initTooltips();
+  go(location.hash.slice(1));
   window.addEventListener("hashchange", () => go(location.hash.slice(1)));
+  window.addEventListener("resize", () => go(currentView));
   await page.load();
-  $("#load-sample").addEventListener("click", () => page.loadSample());
+  go(currentView);
+
+  const run = {
+    upload: () => $("#file-input").click(),
+    sample: () => page.loadSample(),
+    "sample-pdf": () => page.downloadSamplePdf(),
+    "export-csv": () => page.exportCsv(),
+    paste: () => page.startPaste(),
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cmd]");
+    if (b && run[b.dataset.cmd]) run[b.dataset.cmd]();
+  });
+  $("#upload-btn").addEventListener("click", run.upload);
+  $("#file-input").addEventListener("change", (e) => {
+    page.takeFiles(e.target.files);
+    e.target.value = "";
+  });
+  $("#load-sample").addEventListener("click", run.sample);
+  $("#clear-report").addEventListener("click", () => page.setReport("", ""));
+  for (const b of document.querySelectorAll("[data-docview]")) b.addEventListener("click", () => page.setDocView(b.dataset.docview));
+  $("#doc-view").addEventListener("dblclick", () => page.startPaste());
+  $("#report").addEventListener("blur", () => {
+    if (!$("#report").hidden) page.setReport($("#report").value, page.fileName);
+  });
+  for (const id of ["recipient-name", "donor-name"]) $(`#${id}`).addEventListener("input", () => page.setDocView(page.docView));
+
+  // drag and drop anywhere on the report card
+  const zone = $("#drop-zone");
+  let depth = 0;
+  zone.addEventListener("dragenter", (e) => { e.preventDefault(); depth++; zone.classList.add("dragging"); });
+  zone.addEventListener("dragover", (e) => e.preventDefault());
+  zone.addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; zone.classList.remove("dragging"); } });
+  zone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    depth = 0;
+    zone.classList.remove("dragging");
+    page.takeFiles(e.dataTransfer.files);
+  });
+
   $("#check-pair").addEventListener("click", () => page.checkDraft());
   for (const id of ["r-typing", "d-typing", "r-unacceptable"]) $(`#${id}`).addEventListener("input", renderChips);
   $("#register-pair").addEventListener("click", async () => {
@@ -468,6 +744,19 @@ if (typeof window !== "undefined") {
       }
     }
   });
+
+  $("#pool-search").addEventListener("input", (e) => {
+    page.query = e.target.value;
+    page.renderList();
+  });
+  for (const b of document.querySelectorAll("#pool-filter button")) {
+    b.addEventListener("click", () => {
+      page.filter = b.dataset.filter;
+      for (const x of document.querySelectorAll("#pool-filter button")) x.setAttribute("aria-selected", String(x === b));
+      page.renderList();
+    });
+  }
+
   $("#reset-demo").addEventListener("click", () => page.resetDemo());
   $("#coordinator-toggle").addEventListener("click", (e) => {
     const form = $("#coordinator-form");
@@ -489,6 +778,51 @@ if (typeof window !== "undefined") {
     if (out.ok) {
       $("#coordinator-form").hidden = true;
       await page.load();
+      toast("Live pool opened");
+    }
+  });
+
+  // assistant dock
+  const setDock = (open) => {
+    $("#app").classList.toggle("dock-closed", !open);
+    $("#toggle-dock").setAttribute("aria-expanded", String(open));
+    localStorage.setItem("mirror.dock", open ? "open" : "closed");
+  };
+  setDock(localStorage.getItem("mirror.dock") !== "closed" && innerWidth > 1320);
+  $("#toggle-dock").addEventListener("click", () => setDock($("#app").classList.contains("dock-closed")));
+
+  // command palette and shortcuts
+  const palette = initPalette(() => [
+    { group: "Go to", label: "Overview", icon: "i-home", run: () => go("overview") },
+    { group: "Go to", label: "New pair", icon: "i-intake", kbd: "N", run: () => go("intake") },
+    { group: "Go to", label: "Pairs", icon: "i-pool", run: () => go("pool") },
+    { group: "Go to", label: "Privacy", icon: "i-eye", run: () => go("privacy") },
+    { group: "Reports", label: "Upload a lab report", icon: "i-upload", run: run.upload },
+    { group: "Reports", label: "Load today's report", icon: "i-inbox", run: run.sample },
+    { group: "Reports", label: "Paste a report", icon: "i-file", run: run.paste },
+    { group: "Reports", label: "Download a sample report PDF", icon: "i-download", run: run["sample-pdf"] },
+    { group: "Pool", label: "Export the pool as CSV", icon: "i-table", run: run["export-csv"] },
+    { group: "Pool", label: "Start the demo again", icon: "i-reset", run: () => page.resetDemo() },
+    { group: "Assistant", label: "Show or hide the assistant", icon: "i-panel", run: () => $("#toggle-dock").click() },
+    ...page.state.pairs.map((p) => ({ group: "Pairs", label: `${p.token}  ${p.recipientName} and ${p.donorName}`, icon: "i-pool", run: () => { page.selected = p.token; go("pool"); page.renderList(); page.renderDetail(); } })),
+  ]);
+  $("#open-palette").addEventListener("click", palette.open);
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      palette.open();
+      return;
+    }
+    if (typing(document.activeElement) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "n") { e.preventDefault(); go("intake"); $("#recipient-name").focus(); }
+    else if (e.key === "/") { e.preventDefault(); go("pool"); $("#pool-search").focus(); }
+  });
+  document.addEventListener("paste", (e) => {
+    if (currentView !== "intake" || typing(document.activeElement)) return;
+    const text = e.clipboardData?.getData("text");
+    if (text && text.length > 40) {
+      page.setReport(text.replace(/\r\n?/g, "\n"), "Pasted text");
+      toast("Report pasted");
     }
   });
 }

@@ -80,7 +80,7 @@
             <div class="view-head">
               <div>
                 <p class="eyebrow-date" id="today"></p>
-                <h1 id="overview-title">Good day at {{name}}</h1>
+                <h1 id="overview-title">Today at a glance</h1>
               </div>
               <div class="head-actions">
                 <a class="btn" href="#pool"><svg class="icon"><use href="#i-pool"/></svg>View pairs</a>
@@ -88,6 +88,12 @@
               </div>
             </div>
             <div class="vitals" id="vitals"></div>
+            <div class="quick">
+              <button class="quick-item" type="button" data-cmd="upload"><svg class="icon"><use href="#i-upload"/></svg><span>Upload a report</span></button>
+              <button class="quick-item" type="button" data-cmd="sample"><svg class="icon"><use href="#i-inbox"/></svg><span>Today's report</span></button>
+              <button class="quick-item" type="button" data-cmd="sample-pdf"><svg class="icon"><use href="#i-download"/></svg><span>Sample PDF</span></button>
+              <button class="quick-item" type="button" data-cmd="export-csv"><svg class="icon"><use href="#i-table"/></svg><span>Export CSV</span></button>
+            </div>
             <div class="ov-grid">
               <article class="card matrix-card">
                 <header class="card-head"><h2>Why donors cannot give directly</h2><button class="info" type="button" data-tip="Rows are recipients' blood groups, columns are their own donors'. Crossed cells are blocked by blood group; the rest are blocked by antibodies." aria-label="How to read this">?</button></header>
@@ -96,15 +102,6 @@
               <article class="card activity-card">
                 <header class="card-head"><h2>Recent activity</h2></header>
                 <ol class="activity" id="activity"></ol>
-              </article>
-              <article class="card quick-card">
-                <header class="card-head"><h2>Quick actions</h2></header>
-                <div class="quick">
-                  <button class="quick-item" type="button" data-cmd="upload"><svg class="icon"><use href="#i-upload"/></svg><span>Upload a lab report</span></button>
-                  <button class="quick-item" type="button" data-cmd="sample"><svg class="icon"><use href="#i-inbox"/></svg><span>Load today's report</span></button>
-                  <button class="quick-item" type="button" data-cmd="sample-pdf"><svg class="icon"><use href="#i-download"/></svg><span>Download a sample report PDF</span></button>
-                  <button class="quick-item" type="button" data-cmd="export-csv"><svg class="icon"><use href="#i-table"/></svg><span>Export the pool as CSV</span></button>
-                </div>
               </article>
             </div>
           </section>
@@ -130,12 +127,11 @@
             <div class="intake-grid">
               <article class="card doc-card" id="drop-zone">
                 <header class="card-head">
-                  <h2>Lab report</h2>
+                  <h2>Report</h2>
                   <div class="doc-tools">
-                    <span class="file-pill" id="file-pill" hidden></span>
                     <div class="seg" role="tablist" aria-label="Report view">
                       <button type="button" role="tab" aria-selected="true" data-docview="original">Original</button>
-                      <button type="button" role="tab" aria-selected="false" data-docview="assistant">As the assistant sees it</button>
+                      <button type="button" role="tab" aria-selected="false" data-docview="assistant" data-tip="Exactly the text the model receives: names replaced on this page">Assistant's view</button>
                     </div>
                     <button class="btn sm ghost icon-only" type="button" id="clear-report" title="Clear the report"><svg class="icon"><use href="#i-x"/></svg></button>
                   </div>
@@ -156,6 +152,7 @@
                   <div class="scan" aria-hidden="true"></div>
                   <div class="drop-veil" aria-hidden="true"><span>Release to read the report</span></div>
                 </div>
+                <footer class="doc-foot"><svg class="icon"><use href="#i-file"/></svg><span class="file-pill" id="file-pill" hidden></span><span class="doc-hint">Double-click the report to edit it</span></footer>
               </article>
 
               <div class="review-col" id="review">
@@ -221,8 +218,8 @@
                   <label class="search"><svg class="icon"><use href="#i-search"/></svg><input id="pool-search" placeholder="Search pairs" autocomplete="off"><kbd>/</kbd></label>
                   <div class="seg" role="tablist" aria-label="Filter pairs" id="pool-filter">
                     <button type="button" role="tab" aria-selected="true" data-filter="all">All</button>
-                    <button type="button" role="tab" aria-selected="false" data-filter="abo">Blood group</button>
-                    <button type="button" role="tab" aria-selected="false" data-filter="antibody">Antibodies</button>
+                    <button type="button" role="tab" aria-selected="false" data-filter="abo" data-tip="Blocked by blood group">ABO</button>
+                    <button type="button" role="tab" aria-selected="false" data-filter="antibody" data-tip="Blocked by antibodies">HLA</button>
                   </div>
                 </header>
                 <div class="list" id="pool-list" role="list"></div>

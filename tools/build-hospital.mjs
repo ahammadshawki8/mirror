@@ -37,6 +37,13 @@ const copyTree = (from, to) => {
 };
 copyTree(site, out);
 
+// The favicon is inlined, so no icon request ever lands during an agent action.
+{
+  const ix = path.join(out, "index.html");
+  const icon = readFileSync(path.join(root, "design/favicon.svg"), "utf8").replace(/\s+/g, " ").trim();
+  writeFileSync(ix, readFileSync(ix, "utf8").replace('href="favicon.svg"', `href="data:image/svg+xml,${encodeURIComponent(icon)}"`));
+}
+
 // 2. the pinned reference runtime, unchanged (Apache-2.0, LICENSE.txt travels with it)
 cpSync(path.join(vendor, "runtime"), path.join(out, "runtime"), { recursive: true });
 
@@ -57,6 +64,9 @@ for (const [pkg, weights, stem] of fonts) {
 }
 
 // 4. shared code the page imports
+mkdirSync(path.join(out, "js/pdfjs"), { recursive: true });
+for (const f of ["pdf.min.mjs", "pdf.worker.min.mjs"]) cpSync(path.join(root, "node_modules/pdfjs-dist/build", f), path.join(out, "js/pdfjs", f));
+cpSync(path.join(root, "node_modules/pdfjs-dist/LICENSE"), path.join(out, "js/pdfjs/LICENSE"));
 cpSync(path.join(root, "packages/mirror-hla/src"), path.join(out, "js/mirror-hla"), { recursive: true });
 
 // 5. manifest and links

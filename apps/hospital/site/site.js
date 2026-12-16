@@ -31,16 +31,16 @@ export class AssistantMount {
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
       const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
-      status.textContent = needsKey
-        ? "Add your AI provider key in AI model settings to talk to the assistant. The desk works by hand without it."
-        : "Assistant connected to this desk.";
+      status.textContent = needsKey ? "Needs a model key" : "Ready";
+      status.className = `dock-chip ${needsKey ? "key" : "ready"}`;
+      if (needsKey) document.querySelector(".assistant-settings")?.setAttribute("open", "");
       if (!needsKey) {
         const first = document.querySelector("#ns-msgs .ns-msg.bot");
         if (first) first.textContent = AssistantMount.GREETING;
       }
       return booted.engine;
     } catch (error) {
-      status.textContent = "The assistant could not load. The desk still works by hand.";
+      status.textContent = "Offline";
       console.error("Assistant startup failed", error);
       return null;
     }
@@ -98,6 +98,11 @@ function dialogContent(item) {
       "Donor's antigens": c.summary.donor.antigens.join(", "),
     },
   };
+}
+
+/** A confirmation for the page's own irreversible buttons, such as withdrawing a pair. */
+export function confirmAction({ title, sentence, details = {}, confirm, decline, exact = "" }) {
+  return openDialog({ title, sentence, details, confirm, decline, exact });
 }
 
 /** The confirmation used by the page's own Register button too. */
