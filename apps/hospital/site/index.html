@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="{{name}}, {{city}}: the hospital's MIRROR desk for kidney paired exchange. Register incompatible donor and recipient pairs; an assistant reads lab reports with names removed and plain code checks every value.">
+    <meta name="description" content="{{name}}, {{city}}: the hospital's MIRROR desk for kidney paired exchange.">
     <title>{{name}}: MIRROR exchange desk</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="agent-manifest" href="agent-manifest.json">
@@ -14,35 +14,38 @@
     <script type="module" src="site.js"></script>
   </head>
   <body>
-    <div class="app">
+    <div class="app" id="app">
       <aside class="side" aria-label="Hospital navigation">
-        <div class="side-head">
-          <svg class="h-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-hospital"/></svg>
-          <div class="h-id">
+        <a class="brand" href="#overview" aria-label="MIRROR, overview">
+          <svg class="logo" viewBox="0 0 64 44" aria-hidden="true"><use href="#logo"/></svg>
+          <span class="wordmark">MIRROR</span>
+        </a>
+
+        <div class="hospital">
+          <span class="h-dot" aria-hidden="true"></span>
+          <div>
             <p class="h-name">{{name}}</p>
             <p class="h-place">{{city}}</p>
           </div>
         </div>
 
         <nav class="side-nav">
-          <a class="nav-item" href="#intake" data-view="intake"><svg class="icon"><use href="#i-intake"/></svg><span>New pair</span></a>
-          <a class="nav-item" href="#pool" data-view="pool"><svg class="icon"><use href="#i-pool"/></svg><span>Pairs waiting</span><span class="nav-count" id="pool-count"></span></a>
-          <a class="nav-item" href="#privacy" data-view="privacy"><svg class="icon"><use href="#i-eye"/></svg><span>What the assistant saw</span></a>
+          <a class="nav-item" href="#overview" data-view="overview"><svg class="icon"><use href="#i-home"/></svg><span>Overview</span></a>
+          <a class="nav-item" href="#intake" data-view="intake"><svg class="icon"><use href="#i-intake"/></svg><span>New pair</span><kbd class="nav-kbd">N</kbd></a>
+          <a class="nav-item" href="#pool" data-view="pool"><svg class="icon"><use href="#i-pool"/></svg><span>Pairs</span><span class="nav-count" id="pool-count"></span></a>
+          <a class="nav-item" href="#privacy" data-view="privacy"><svg class="icon"><use href="#i-eye"/></svg><span>Privacy</span></a>
+          <span class="nav-ink" aria-hidden="true"></span>
         </nav>
-
-        <div class="side-note">
-          <p class="side-label">How MIRROR keeps this hospital's data</p>
-          <p>Names never reach a model. Lab values go only to the model you choose. Other hospitals see a token and a yes or no, never the record.</p>
-        </div>
 
         <div class="side-foot">
           <div class="session">
-            <span class="session-mode" id="mode-label">Demo sandbox</span>
-            <p class="session-hint" id="mode-hint">Synthetic patients, private to your browser for two days.</p>
-            <div class="session-actions">
-              <button class="side-btn" type="button" id="reset-demo"><svg class="icon"><use href="#i-reset"/></svg>Start the demo again</button>
-              <button class="side-btn" type="button" id="coordinator-toggle" aria-expanded="false" aria-controls="coordinator-form"><svg class="icon"><use href="#i-key"/></svg>Coordinator access</button>
+            <div class="session-top">
+              <span class="session-mode" id="mode-label">Demo sandbox</span>
+              <button class="info" type="button" data-tip="Synthetic patients, private to your browser for two days." aria-label="About the demo sandbox">?</button>
             </div>
+            <span class="visually-hidden" id="mode-hint"></span>
+            <button class="side-btn" type="button" id="reset-demo"><svg class="icon"><use href="#i-reset"/></svg>Start the demo again</button>
+            <button class="side-btn" type="button" id="coordinator-toggle" aria-expanded="false" aria-controls="coordinator-form"><svg class="icon"><use href="#i-key"/></svg>Coordinator access</button>
             <form class="coordinator-form" id="coordinator-form" hidden>
               <label class="visually-hidden" for="passphrase">Hospital passphrase</label>
               <input class="side-input" type="password" id="passphrase" autocomplete="current-password" maxlength="200" placeholder="Hospital passphrase">
@@ -50,8 +53,12 @@
               <p class="side-problem" id="passphrase-problem" role="alert"></p>
             </form>
           </div>
-          <p class="side-legal">Research prototype, not a medical device. Fictional hospital, synthetic patients.</p>
+          <p class="side-legal">Research prototype. Fictional hospital, synthetic patients.</p>
         </div>
+        <svg class="wave" viewBox="0 0 240 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 60 C60 20 120 90 240 40 L240 120 L0 120 Z" fill="#b9d3c8" opacity=".08"/>
+          <path d="M0 85 C70 55 150 110 240 70 L240 120 L0 120 Z" fill="#1f8577" opacity=".12"/>
+        </svg>
       </aside>
 
       <main class="stage">
@@ -59,132 +66,200 @@
           <div class="crumbs">
             <span class="crumb-root">{{name}}</span>
             <svg class="icon crumb-sep"><use href="#i-chevron"/></svg>
-            <span class="crumb-here" id="crumb">New pair</span>
+            <span class="crumb-here" id="crumb">Overview</span>
           </div>
           <div class="topbar-right">
-            <a class="btn ghost" href="agent-manifest.json" title="This hospital's published agent manifest"><svg class="icon"><use href="#i-file"/></svg>Agent manifest</a>
+            <button class="cmdk" type="button" id="open-palette"><svg class="icon"><use href="#i-search"/></svg><span>Search or jump to</span><kbd>Ctrl K</kbd></button>
+            <button class="btn sm ghost icon-only" type="button" id="toggle-dock" aria-controls="assistant" aria-expanded="true" title="Show or hide the assistant"><svg class="icon"><use href="#i-panel"/></svg></button>
           </div>
         </header>
 
-        <!-- New pair -->
-        <section class="view" id="view-intake" data-view="intake" aria-labelledby="intake-title">
-          <div class="view-head">
-            <div>
-              <h1 id="intake-title">Register an incompatible pair</h1>
-              <p class="lede">Type the two names here. They are removed from the report before the assistant reads it.</p>
-            </div>
-            <button class="btn" type="button" id="load-sample"><svg class="icon"><use href="#i-inbox"/></svg>Load today's report</button>
-          </div>
-
-          <div class="names" role="group" aria-label="Names, kept on this page">
-            <label class="name-field"><span>Recipient</span><input class="input" id="recipient-name" maxlength="80" autocomplete="off" placeholder="Full name"></label>
-            <label class="name-field"><span>Donor</span><input class="input" id="donor-name" maxlength="80" autocomplete="off" placeholder="Full name"></label>
-            <label class="name-field narrow"><span>Donor is the recipient's</span><input class="input" id="relation" maxlength="40" autocomplete="off" placeholder="sister"></label>
-            <p class="names-lock"><svg class="icon"><use href="#i-lock"/></svg>Kept on this page</p>
-          </div>
-
-          <section class="mirror-band" aria-labelledby="mirror-title">
-            <div class="band-bar">
-              <div class="band-title">
-                <h2 id="mirror-title">The Mirror</h2>
-                <p>Why this donor cannot give to their own person</p>
+        <div class="views">
+          <!-- Overview -->
+          <section class="view" id="view-overview" data-view="overview" aria-labelledby="overview-title">
+            <div class="view-head">
+              <div>
+                <p class="eyebrow-date" id="today"></p>
+                <h1 id="overview-title">Good day at {{name}}</h1>
               </div>
-              <ul class="legend" aria-label="How to read the Mirror">
-                <li><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="#fff" stroke="var(--ink-3)" stroke-width="1.4"/></svg>Recipient's antibody target</li>
-                <li><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="var(--ink-2)"/></svg>Donor antigen</li>
-                <li><svg viewBox="0 0 22 12" aria-hidden="true"><path d="M2 10 C 6 1, 16 1, 20 10" fill="none" stroke="var(--breaks)" stroke-width="1.6"/></svg>Antibody meets antigen</li>
-              </ul>
+              <div class="head-actions">
+                <a class="btn" href="#pool"><svg class="icon"><use href="#i-pool"/></svg>View pairs</a>
+                <a class="btn primary" href="#intake"><svg class="icon"><use href="#i-plus"/></svg>New pair</a>
+              </div>
             </div>
-            <div class="mirror-stage" id="mirror"></div>
+            <div class="vitals" id="vitals"></div>
+            <div class="ov-grid">
+              <article class="card matrix-card">
+                <header class="card-head"><h2>Why donors cannot give directly</h2><button class="info" type="button" data-tip="Rows are recipients' blood groups, columns are their own donors'. Crossed cells are blocked by blood group; the rest are blocked by antibodies." aria-label="How to read this">?</button></header>
+                <div class="matrix" id="matrix"></div>
+              </article>
+              <article class="card activity-card">
+                <header class="card-head"><h2>Recent activity</h2></header>
+                <ol class="activity" id="activity"></ol>
+              </article>
+              <article class="card quick-card">
+                <header class="card-head"><h2>Quick actions</h2></header>
+                <div class="quick">
+                  <button class="quick-item" type="button" data-cmd="upload"><svg class="icon"><use href="#i-upload"/></svg><span>Upload a lab report</span></button>
+                  <button class="quick-item" type="button" data-cmd="sample"><svg class="icon"><use href="#i-inbox"/></svg><span>Load today's report</span></button>
+                  <button class="quick-item" type="button" data-cmd="sample-pdf"><svg class="icon"><use href="#i-download"/></svg><span>Download a sample report PDF</span></button>
+                  <button class="quick-item" type="button" data-cmd="export-csv"><svg class="icon"><use href="#i-table"/></svg><span>Export the pool as CSV</span></button>
+                </div>
+              </article>
+            </div>
           </section>
 
-          <div class="split">
-            <div class="pane doc">
-              <div class="pane-bar">
-                <span class="pane-title">Lab report</span>
-                <span class="pane-meta" id="report-meta">Paste it as it arrived, in any lab's format</span>
+          <!-- New pair -->
+          <section class="view" id="view-intake" data-view="intake" aria-labelledby="intake-title" hidden>
+            <div class="view-head">
+              <h1 id="intake-title">New pair</h1>
+              <div class="head-actions">
+                <button class="btn" type="button" id="load-sample"><svg class="icon"><use href="#i-inbox"/></svg>Today's report</button>
+                <button class="btn primary" type="button" id="upload-btn"><svg class="icon"><use href="#i-upload"/></svg>Upload report</button>
+                <input type="file" id="file-input" accept=".pdf,.txt,.text,.csv,.hl7,text/plain,application/pdf" multiple hidden>
               </div>
-              <textarea class="doc-text" id="report" wrap="off" spellcheck="false" aria-label="Lab report, pasted as it arrived" placeholder="HISTOCOMPATIBILITY LABORATORY&#10;Patient: ...&#10;HLA-A  02:01  24:02&#10;..."></textarea>
             </div>
 
-            <div class="pane reading" id="review">
-              <div class="pane-bar">
-                <span class="pane-title">Reading</span>
-                <span class="mark" id="review-status">Nothing read yet</span>
-              </div>
-              <div class="props">
-                <div class="prop-group">
-                  <p class="prop-head">Recipient</p>
-                  <label class="prop" data-for="recipient.bloodGroup"><span class="prop-k">Blood group</span><span class="prop-v"><select class="select" id="r-blood"><option value="">Choose</option><option>O</option><option>A</option><option>B</option><option>AB</option></select><span class="problem"></span></span></label>
-                  <label class="prop" data-for="recipient.typing"><span class="prop-k">HLA typing</span><span class="prop-v"><input class="input mono" id="r-typing" spellcheck="false" placeholder="A*02:01, A*24:02, B*44:02"><span class="chips" data-chips="r-typing"></span><span class="problem"></span></span></label>
-                  <label class="prop" data-for="recipient.unacceptable"><span class="prop-k">Antibodies against</span><span class="prop-v"><input class="input mono" id="r-unacceptable" spellcheck="false" placeholder="B7, DR4, or leave empty"><span class="chips" data-antibodies="r-unacceptable"></span><span class="problem"></span></span></label>
-                </div>
-                <div class="prop-group">
-                  <p class="prop-head">Donor</p>
-                  <label class="prop" data-for="donor.bloodGroup"><span class="prop-k">Blood group</span><span class="prop-v"><select class="select" id="d-blood"><option value="">Choose</option><option>O</option><option>A</option><option>B</option><option>AB</option></select><span class="problem"></span></span></label>
-                  <label class="prop" data-for="donor.typing"><span class="prop-k">HLA typing</span><span class="prop-v"><input class="input mono" id="d-typing" spellcheck="false" placeholder="A*01:01, B*08:01"><span class="chips" data-chips="d-typing"></span><span class="problem"></span></span></label>
-                  <div class="prop trio">
-                    <label data-for="donor.age"><span class="prop-k">Age</span><input class="input" id="d-age" type="number" min="18" max="80"><span class="problem"></span></label>
-                    <label><span class="prop-k">Arteries</span><input class="input" id="d-arteries" type="number" min="1" max="4"></label>
-                    <label><span class="prop-k">eGFR</span><input class="input" id="d-egfr" type="number" min="20" max="160"></label>
+            <div class="names" role="group" aria-label="Names, kept on this page">
+              <label class="name-field"><span>Recipient</span><input class="input" id="recipient-name" maxlength="80" autocomplete="off" placeholder="Full name"></label>
+              <label class="name-field"><span>Donor</span><input class="input" id="donor-name" maxlength="80" autocomplete="off" placeholder="Full name"></label>
+              <label class="name-field narrow"><span>Relation</span><input class="input" id="relation" maxlength="40" autocomplete="off" placeholder="sister"></label>
+              <span class="lock-pill" data-tip="Names never reach a model. They are replaced in the report before the assistant reads it."><svg class="icon"><use href="#i-lock"/></svg>Kept here</span>
+            </div>
+
+            <div class="intake-grid">
+              <article class="card doc-card" id="drop-zone">
+                <header class="card-head">
+                  <h2>Lab report</h2>
+                  <div class="doc-tools">
+                    <span class="file-pill" id="file-pill" hidden></span>
+                    <div class="seg" role="tablist" aria-label="Report view">
+                      <button type="button" role="tab" aria-selected="true" data-docview="original">Original</button>
+                      <button type="button" role="tab" aria-selected="false" data-docview="assistant">As the assistant sees it</button>
+                    </div>
+                    <button class="btn sm ghost icon-only" type="button" id="clear-report" title="Clear the report"><svg class="icon"><use href="#i-x"/></svg></button>
                   </div>
+                </header>
+                <div class="doc-body">
+                  <div class="drop-empty" id="drop-empty">
+                    <div class="drop-art" aria-hidden="true"><svg class="icon"><use href="#i-upload"/></svg></div>
+                    <p class="drop-title">Drop a lab report</p>
+                    <p class="drop-sub">PDF or text, from any lab. Or paste it.</p>
+                    <div class="drop-actions">
+                      <button class="btn sm" type="button" data-cmd="upload">Choose files</button>
+                      <button class="btn sm ghost" type="button" data-cmd="paste">Paste text</button>
+                      <button class="btn sm ghost" type="button" data-cmd="sample-pdf">Get a sample PDF</button>
+                    </div>
+                  </div>
+                  <textarea class="doc-text" id="report" wrap="off" spellcheck="false" aria-label="Lab report text" hidden></textarea>
+                  <pre class="doc-view" id="doc-view" hidden></pre>
+                  <div class="scan" aria-hidden="true"></div>
+                  <div class="drop-veil" aria-hidden="true"><span>Release to read the report</span></div>
                 </div>
-              </div>
-              <div class="verdict-bar">
-                <p class="verdict" id="verdict" role="status">The assistant can read the report and fill these values. Plain code checks each one.</p>
-                <div class="verdict-actions">
-                  <button class="btn ghost" type="button" id="check-pair">Check values</button>
-                  <button class="btn commit" type="button" id="register-pair" disabled>Register the pair</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+              </article>
 
-        <!-- Pairs waiting -->
-        <section class="view" id="view-pool" data-view="pool" aria-labelledby="pool-title" hidden>
-          <div class="view-head">
-            <div>
-              <h1 id="pool-title">Pairs waiting at this hospital</h1>
-              <p class="lede">Each donor wants to give but cannot give to their own person. In the exchange, someone else's donor can.</p>
-            </div>
-          </div>
-          <div class="vitals" id="vitals"></div>
-          <div class="pool-layout">
-            <div class="list" id="pool-list" role="list"></div>
-            <aside class="detail" id="pool-detail" aria-live="polite"></aside>
-          </div>
-        </section>
+              <div class="review-col" id="review">
+                <article class="card mirror-card">
+                  <header class="card-head">
+                    <h2>The Mirror</h2>
+                    <ul class="legend" aria-label="Legend">
+                      <li><i class="lg-ring"></i>Antibody</li>
+                      <li><i class="lg-dot"></i>Donor antigen</li>
+                      <li><i class="lg-thread"></i>Conflict</li>
+                    </ul>
+                  </header>
+                  <div class="mirror-stage" id="mirror"></div>
+                </article>
 
-        <!-- What the assistant saw -->
-        <section class="view" id="view-privacy" data-view="privacy" aria-labelledby="privacy-title" hidden>
-          <div class="view-head">
-            <div>
-              <h1 id="privacy-title">What the assistant saw</h1>
-              <p class="lede">The last report text that reached the model, exactly as sent. Names were replaced on this page first.</p>
+                <article class="card values-card">
+                  <header class="card-head">
+                    <h2>Reading</h2>
+                    <span class="mark" id="review-status">Nothing read yet</span>
+                  </header>
+                  <div class="values">
+                    <div class="val-col">
+                      <p class="val-head">Recipient</p>
+                      <label class="prop" data-for="recipient.bloodGroup"><span class="prop-k">Blood group</span><select class="select" id="r-blood"><option value="">Choose</option><option>O</option><option>A</option><option>B</option><option>AB</option></select><span class="problem"></span></label>
+                      <label class="prop" data-for="recipient.typing"><span class="prop-k">HLA typing</span><input class="input mono" id="r-typing" spellcheck="false" placeholder="A*02:01, B*44:02"><span class="chips" data-chips="r-typing"></span><span class="problem"></span></label>
+                      <label class="prop" data-for="recipient.unacceptable"><span class="prop-k">Antibodies against</span><input class="input mono" id="r-unacceptable" spellcheck="false" placeholder="B7, DR4"><span class="chips" data-antibodies="r-unacceptable"></span><span class="problem"></span></label>
+                    </div>
+                    <div class="val-col">
+                      <p class="val-head">Donor</p>
+                      <label class="prop" data-for="donor.bloodGroup"><span class="prop-k">Blood group</span><select class="select" id="d-blood"><option value="">Choose</option><option>O</option><option>A</option><option>B</option><option>AB</option></select><span class="problem"></span></label>
+                      <label class="prop" data-for="donor.typing"><span class="prop-k">HLA typing</span><input class="input mono" id="d-typing" spellcheck="false" placeholder="A*01:01, B*08:01"><span class="chips" data-chips="d-typing"></span><span class="problem"></span></label>
+                      <div class="prop trio">
+                        <label data-for="donor.age"><span class="prop-k">Age</span><input class="input" id="d-age" type="number" min="18" max="80"><span class="problem"></span></label>
+                        <label><span class="prop-k">Arteries</span><input class="input" id="d-arteries" type="number" min="1" max="4"></label>
+                        <label><span class="prop-k">eGFR</span><input class="input" id="d-egfr" type="number" min="20" max="160"></label>
+                      </div>
+                    </div>
+                  </div>
+                  <footer class="verdict-bar">
+                    <p class="verdict" id="verdict" role="status">Waiting for values</p>
+                    <div class="verdict-actions">
+                      <button class="btn sm ghost" type="button" id="check-pair">Check</button>
+                      <button class="btn sm commit" type="button" id="register-pair" disabled>Register the pair</button>
+                    </div>
+                  </footer>
+                </article>
+              </div>
             </div>
-          </div>
-          <div class="privacy-layout">
-            <pre class="seen" id="seen">The assistant has not read a report yet.</pre>
-            <div class="ledger-card">
-              <p class="ledger-title">Where each piece of a pair lives</p>
-              <ul class="ledger-rows">
-                <li><span>Names and relation</span><span class="mark holds"><svg><use href="#s-lock"/></svg>This page and this hospital's server</span></li>
-                <li><span>Lab report text, names removed</span><span class="mark waits"><svg><use href="#s-half"/></svg>The model you chose, when the assistant reads it</span></li>
-                <li><span>HLA typing and antibodies</span><span class="mark holds"><svg><use href="#s-lock"/></svg>This hospital's server</span></li>
-                <li><span>What other hospitals see</span><span class="mark"><svg><use href="#s-dash"/></svg>A pair token and a yes or no from a private check</span></li>
-              </ul>
+          </section>
+
+          <!-- Pairs -->
+          <section class="view" id="view-pool" data-view="pool" aria-labelledby="pool-title" hidden>
+            <div class="view-head">
+              <h1 id="pool-title">Pairs</h1>
+              <div class="head-actions">
+                <button class="btn" type="button" data-cmd="export-csv"><svg class="icon"><use href="#i-table"/></svg>Export CSV</button>
+                <a class="btn primary" href="#intake"><svg class="icon"><use href="#i-plus"/></svg>New pair</a>
+              </div>
             </div>
-          </div>
-        </section>
+            <div class="pool-grid">
+              <article class="card list-card">
+                <header class="toolbar">
+                  <label class="search"><svg class="icon"><use href="#i-search"/></svg><input id="pool-search" placeholder="Search pairs" autocomplete="off"><kbd>/</kbd></label>
+                  <div class="seg" role="tablist" aria-label="Filter pairs" id="pool-filter">
+                    <button type="button" role="tab" aria-selected="true" data-filter="all">All</button>
+                    <button type="button" role="tab" aria-selected="false" data-filter="abo">Blood group</button>
+                    <button type="button" role="tab" aria-selected="false" data-filter="antibody">Antibodies</button>
+                  </div>
+                </header>
+                <div class="list" id="pool-list" role="list"></div>
+              </article>
+              <aside class="card detail" id="pool-detail" aria-live="polite"></aside>
+            </div>
+          </section>
+
+          <!-- Privacy -->
+          <section class="view" id="view-privacy" data-view="privacy" aria-labelledby="privacy-title" hidden>
+            <div class="view-head">
+              <h1 id="privacy-title">Privacy</h1>
+            </div>
+            <div class="privacy-grid">
+              <article class="card seen-card">
+                <header class="card-head"><h2>Last text the assistant read</h2><span class="mark holds" id="seen-mark"><svg><use href="#s-lock"/></svg>Names removed</span></header>
+                <pre class="seen" id="seen">Nothing read yet.</pre>
+              </article>
+              <article class="card">
+                <header class="card-head"><h2>Where each piece lives</h2></header>
+                <ul class="where">
+                  <li><svg class="icon"><use href="#i-lock"/></svg><div><strong>Names and relation</strong><span>This page and this hospital's server</span></div></li>
+                  <li><svg class="icon"><use href="#i-file"/></svg><div><strong>Report text, names removed</strong><span>The model you chose, when the assistant reads it</span></div></li>
+                  <li><svg class="icon"><use href="#i-dna"/></svg><div><strong>HLA typing and antibodies</strong><span>This hospital's server</span></div></li>
+                  <li><svg class="icon"><use href="#i-link"/></svg><div><strong>Other hospitals</strong><span>A pair token and a yes or no from a private check</span></div></li>
+                </ul>
+              </article>
+            </div>
+          </section>
+        </div>
       </main>
 
       <aside class="dock" id="assistant" aria-labelledby="assistant-heading">
         <div class="dock-head">
-          <h2 id="assistant-heading">Intake assistant</h2>
-          <p class="dock-sub">Reads reports with names removed, fills the reading, registers only after you confirm.</p>
+          <h2 id="assistant-heading">Assistant</h2>
+          <span class="dock-chip" id="assistant-status" role="status">Connecting</span>
         </div>
-        <p class="dock-status" id="assistant-status" role="status">Connecting the assistant. If this stays, the desk still works by hand.</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
           <div class="dock-agents" data-ns-slot="agents"></div>
@@ -197,21 +272,41 @@
       </aside>
     </div>
 
+    <dialog class="palette" id="palette" aria-label="Command palette">
+      <input id="palette-input" placeholder="Type a command or search" autocomplete="off">
+      <ul id="palette-list" role="listbox"></ul>
+    </dialog>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+    <div class="tip" id="tip" role="tooltip" hidden></div>
+
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-      <symbol id="i-hospital" viewBox="0 0 32 32">
-        <rect width="32" height="32" rx="8" fill="var(--hospital)"/>
-        <path d="M15 8 A8 8 0 0 0 15 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M17 8 A8 8 0 0 1 17 24" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.2" stroke-linecap="round"/>
+      <symbol id="logo" viewBox="0 0 64 44">
+        <defs><clipPath id="logo-l"><path d="M2 42 C6 24 13 15 21 15 C30 15 36 25 43 42 C35 36 28 34 21 34 C13 34 7 37 2 42 Z"/></clipPath></defs>
+        <g class="logo-l"><circle cx="21" cy="5.6" r="5.2" fill="#e9eff4"/><path d="M2 42 C6 24 13 15 21 15 C30 15 36 25 43 42 C35 36 28 34 21 34 C13 34 7 37 2 42 Z" fill="#e9eff4"/></g>
+        <g class="logo-r"><circle cx="43" cy="5.6" r="5.2" fill="#2fa594"/><path d="M62 42 C58 24 51 15 43 15 C34 15 28 25 21 42 C29 36 36 34 43 34 C51 34 57 37 62 42 Z" fill="#2fa594"/></g>
+        <path class="logo-c" d="M62 42 C58 24 51 15 43 15 C34 15 28 25 21 42 C29 36 36 34 43 34 C51 34 57 37 62 42 Z" fill="#ee7b5b" clip-path="url(#logo-l)"/>
       </symbol>
-      <symbol id="i-intake" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V19h11V9.5"/><path d="M10 19v-5h4v5"/></symbol>
+      <symbol id="i-intake" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></symbol>
       <symbol id="i-pool" viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.2"/><circle cx="16" cy="12" r="3.2"/><path d="M12 4v16" stroke-dasharray="2 2.4"/></symbol>
       <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/></symbol>
       <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></symbol>
       <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2"/></symbol>
       <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
-      <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13l-2 2 2 2M14 13l2 2-2 2"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></symbol>
       <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></symbol>
       <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+      <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+      <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-dna" viewBox="0 0 24 24"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12M9 6h6M9 18h6"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+      <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9.5 16.5v-4h1.3a1.2 1.2 0 0 1 0 2.4H9.5M14 12.5v4"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></symbol>
       <symbol id="s-dash" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.2 2"/></symbol>
       <symbol id="s-half" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 3.2a3.8 3.8 0 0 1 0 7.6z" fill="currentColor"/></symbol>
       <symbol id="s-done" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.2" fill="currentColor"/><path d="M4.3 7.2l1.9 1.9 3.6-3.8" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
