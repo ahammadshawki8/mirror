@@ -1,0 +1,15 @@
+# local research and tooling
+.playwright-mcp/
+BrainstormReport.md
+# dependencies and builds
+node_modules/
+dist/
+.wrangler/
+# secrets
+.env
+.env.*
+.dev.vars
+*.pem
+# os
+.DS_Store
+Thumbs.db
