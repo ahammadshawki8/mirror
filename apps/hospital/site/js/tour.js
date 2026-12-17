@@ -181,7 +181,7 @@ function pointToTour(from) {
     p.kip.setMood("point");
     await p.to(btn, { ms: 900 });
     btn.classList.add("tour-glow");
-    p.say("The tour is here whenever you want it", "happy");
+    p.say("Take the tour from here any time", "happy");
     await new Promise((r) => setTimeout(r, 2600));
     btn.classList.remove("tour-glow");
   });

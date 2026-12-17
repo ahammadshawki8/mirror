@@ -613,7 +613,7 @@ html.intro-out .app { animation: app-in 900ms 150ms var(--ease) backwards; }
 @keyframes pilot-press { 40% { transform: scale(0.78); } }
 .pilot-ring { position: absolute; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--teal); opacity: 0; animation: pilot-ring 520ms var(--ease); }
 @keyframes pilot-ring { 0% { opacity: 0.9; scale: 0.3; } 100% { opacity: 0; scale: 1.6; } }
-.pilot-say { position: absolute; left: 0; top: 0; will-change: translate; max-width: 220px; padding: 6px 11px; border-radius: 12px 12px 12px 4px; background: var(--navy); color: #fff; font-size: var(--t-13); font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-2); opacity: 0; transform: translateY(4px) scale(0.9); transform-origin: left bottom; transition: opacity 200ms var(--ease), transform 300ms var(--spring); }
+.pilot-say { position: absolute; left: 0; top: 0; will-change: translate; width: max-content; max-width: 260px; padding: 6px 11px; line-height: 1.35; border-radius: 12px 12px 12px 4px; background: var(--navy); color: #fff; font-size: var(--t-13); font-weight: 600; box-shadow: var(--shadow-2); opacity: 0; transform: translateY(4px) scale(0.9); transform-origin: left bottom; transition: opacity 200ms var(--ease), transform 300ms var(--spring); }
 .pilot-say.on { opacity: 1; transform: none; }
 .pilot-target { border-color: var(--coral) !important; box-shadow: 0 0 0 3px var(--accent-wash) !important; transition: border-color 200ms, box-shadow 200ms; }
 .dock-kip { transition: opacity 260ms var(--ease), transform 360ms var(--spring); }
