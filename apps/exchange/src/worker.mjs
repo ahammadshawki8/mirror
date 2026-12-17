@@ -95,9 +95,20 @@ async function saveRound(env, round) {
   await env.DB.prepare("UPDATE rounds SET status = ?, data_json = ? WHERE id = ?").bind(round.status, JSON.stringify(round), round.id).run();
 }
 
+// Each step's signed answer and summary live in their own row, so steps that run at the
+// same time never overwrite each other's progress.
 async function stepBody(env, id, step) {
   const row = await env.DB.prepare("SELECT body_json FROM round_steps WHERE round_id = ? AND step = ?").bind(id, step).first();
-  return row ? JSON.parse(row.body_json) : null;
+  if (!row) return null;
+  const v = JSON.parse(row.body_json);
+  return v && v.envelope ? v.envelope : v;
+}
+
+async function stepsDone(env, id) {
+  const { results } = await env.DB.prepare("SELECT step, body_json FROM round_steps WHERE round_id = ?").bind(id).all();
+  const summaries = {};
+  for (const r of results) summaries[r.step] = JSON.parse(r.body_json).summary || null;
+  return summaries;
 }
 
 async function startRound(env, fed) {
@@ -128,9 +139,10 @@ async function runStep(env, fed, id, step) {
   const round = await loadRound(env, id);
   if (!round) return { ok: false, reason: "Unknown round." };
   if (!round.plan.includes(step)) return { ok: false, reason: "That step is not part of this round." };
-  if (round.done.includes(step)) return { ok: true, step, cached: true, summary: round.summaries?.[step] };
-  const missing = depsOf(step).filter((d) => !round.done.includes(d));
-  if (step === "solve") missing.push(...round.plan.filter((s) => s !== "solve" && !round.done.includes(s)));
+  const done = await stepsDone(env, id);
+  if (step in done || (step === "solve" && round.status === "solved")) return { ok: true, step, cached: true, summary: done[step] ?? null };
+  const missing = depsOf(step).filter((d) => !(d in done));
+  if (step === "solve") missing.push(...round.plan.filter((s) => s !== "solve" && !(s in done)));
   if (missing.length) return { ok: false, reason: `Waiting for ${missing.join(", ")}.`, waiting: missing };
 
   const [kind, a, b] = step.split(":");
@@ -138,19 +150,19 @@ async function runStep(env, fed, id, step) {
   try {
     if (kind === "recipients" || kind === "donors" || kind === "local") {
       const { envelope, opened } = await call(fed, env, a, kind, { round: id });
-      await storeStep(env, id, step, envelope);
       summary = kind === "local" ? { edges: opened.edges.length } : { sets: opened.sets.length };
+      await storeStep(env, id, step, envelope, summary);
     } else if (kind === "reblind") {
       const sets = await stepBody(env, id, `recipients:${b}`);
       const { envelope, opened } = await call(fed, env, a, "reblind", { round: id, peer: b, sets });
-      await storeStep(env, id, step, envelope);
       summary = { sets: opened.sets.length };
+      await storeStep(env, id, step, envelope, summary);
     } else if (kind === "match") {
       const reblinded = await stepBody(env, id, `reblind:${b}:${a}`);
       const donors = await stepBody(env, id, `donors:${b}`);
       const { envelope, opened } = await call(fed, env, a, "match", { round: id, peer: b, reblinded, donors });
-      await storeStep(env, id, step, envelope);
       summary = { edges: opened.edges.length };
+      await storeStep(env, id, step, envelope, summary);
     } else if (kind === "solve") {
       const input = await buildInput(env, round, []);
       const result = await arbitrate(input);
@@ -158,21 +170,16 @@ async function runStep(env, fed, id, step) {
       round.results = [{ at: new Date().toISOString(), declined: [], ...result }];
       round.status = "solved";
       summary = { loops: result.loops.length, transplants: result.transplants };
+      await saveRound(env, round);
     }
   } catch (error) {
-    round.failed[step] = String(error.message || error);
-    await saveRound(env, round);
-    return { ok: false, step, reason: `${step} failed: ${round.failed[step]}` };
+    return { ok: false, step, reason: `${step} failed: ${String(error.message || error)}` };
   }
-  round.done.push(step);
-  delete round.failed[step];
-  round.summaries = { ...(round.summaries || {}), [step]: summary };
-  await saveRound(env, round);
   return { ok: true, step, summary };
 }
 
-async function storeStep(env, id, step, envelope) {
-  await env.DB.prepare("INSERT OR REPLACE INTO round_steps (round_id, step, body_json, at) VALUES (?, ?, ?, ?)").bind(id, step, JSON.stringify(envelope), new Date().toISOString()).run();
+async function storeStep(env, id, step, envelope, summary) {
+  await env.DB.prepare("INSERT OR REPLACE INTO round_steps (round_id, step, body_json, at) VALUES (?, ?, ?, ?)").bind(id, step, JSON.stringify({ envelope, summary }), new Date().toISOString()).run();
 }
 
 /** The arbiter's input: every waiting pair as a token, every signed edge, minus declined offers. */
@@ -222,9 +229,11 @@ async function roundView(env, id) {
     status: round.status,
     hospitals: round.hospitals,
     plan: round.plan,
-    done: round.done,
-    failed: round.failed,
-    summaries: round.summaries || {},
+    ...(await (async () => {
+      const summaries = { ...(round.summaries || {}), ...(await stepsDone(env, round.id)) };
+      if (round.status === "solved" && !("solve" in summaries)) summaries.solve = { loops: round.results[0]?.loops.length, transplants: round.results[0]?.transplants };
+      return { done: Object.keys(summaries), summaries };
+    })()),
     input: round.input || null,
     results: round.results,
     prescreens: round.prescreens,

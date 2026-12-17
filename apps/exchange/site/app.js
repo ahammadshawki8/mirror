@@ -70,15 +70,20 @@ class ExchangePage {
 
   async runRound() {
     if (this.running) return { ok: false, reason: "A round is already running on this page." };
-    const start = await (await fetch("/api/rounds", { method: "POST" })).json();
+    // A round left unfinished (a closed tab, a lost connection) is resumed, not abandoned:
+    // every finished step is kept, so only the missing ones run.
+    let start;
+    if (this.round?.status === "running" && this.round.plan) start = { ok: true, round: this.round.id, plan: this.round.plan, resumed: true };
+    else start = await (await fetch("/api/rounds", { method: "POST" })).json();
     if (!start.ok) {
       toast(start.reason, "warn");
       if (start.round) await this.openRound(start.round);
       return start;
     }
+    if (start.resumed) toast(`Resuming round ${start.round}`);
     this.running = true;
     $("#run-round").disabled = true;
-    this.round = { id: start.round, plan: start.plan, done: [], summaries: {}, status: "running", hospitals: this.fed.hospitals.map((h) => h.code), results: [], prescreens: [], offers: [] };
+    if (!start.resumed) this.round = { id: start.round, plan: start.plan, done: [], summaries: {}, status: "running", hospitals: this.fed.hospitals.map((h) => h.code), results: [], prescreens: [], offers: [] };
     this.render();
     kipSay("thinking", 60000);
     const groups = [start.plan.filter((s) => /^(recipients|donors|local)/.test(s)), start.plan.filter((s) => s.startsWith("reblind")), start.plan.filter((s) => s.startsWith("match")), ["solve"]];
@@ -88,10 +93,11 @@ class ExchangePage {
         const worker = async () => {
           while (queue.length) {
             const step = queue.shift();
+            if (this.round.done.includes(step)) continue;
             for (let attempt = 0; attempt < 3; attempt++) {
               const out = await (await fetch(`/api/rounds/${start.round}/steps/${step}`, { method: "POST" })).json();
               if (out.ok) {
-                this.round.done.push(step);
+                if (!this.round.done.includes(step)) this.round.done.push(step);
                 this.round.summaries[step] = out.summary;
                 this.renderPsi();
                 break;
@@ -219,6 +225,7 @@ class ExchangePage {
 
   render() {
     const r = this.round;
+    $("#run-round").lastChild.textContent = r?.status === "running" && !this.running ? "Resume the round" : "Run a round";
     $("#round-meta").textContent = r ? `${r.status === "running" ? "Running" : "Round"} ${r.id}${r.createdAt ? `, ${dateFmt.format(new Date(r.createdAt))}` : ""}` : "No round yet";
     this.renderRing();
     this.renderPsi();
