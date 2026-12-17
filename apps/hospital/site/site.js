@@ -2,6 +2,7 @@
 // confirmation dialog for irreversible actions. Adapted from the agentify-website
 // skill's template (Apache-2.0); see runtime/LICENSE.txt.
 import { App } from "./app.js";
+import { initVoice } from "./js/voice.js";
 
 const DIALOGS = {
   register_pair: {
@@ -26,6 +27,7 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       AssistantMount.engine = booted.engine;
+      initVoice(document.querySelector("#agent-app"));
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;

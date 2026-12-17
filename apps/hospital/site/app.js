@@ -4,6 +4,7 @@
 import { checkPair, parseAllele, alleleToAntigen } from "./js/mirror-hla/index.mjs";
 import { redact } from "./js/mirror-hla/redact.mjs";
 import { buildMirror, describe, dotField } from "./js/mirror-viz.js";
+import { buildRing } from "./js/pool-ring.js";
 import { readReportFile, makePdf, toCsv, download } from "./js/files.js";
 import { toast, countUp, initTooltips, initPalette } from "./js/ui.js";
 
@@ -15,7 +16,6 @@ const list = (text) =>
     .filter(Boolean);
 const VIEWS = { overview: "Overview", intake: "New pair", pool: "Pairs", privacy: "Privacy" };
 const ABO = { O: ["O", "A", "B", "AB"], A: ["A", "AB"], B: ["B", "AB"], AB: ["AB"] };
-const GROUPS = ["O", "A", "B", "AB"];
 const daysAgo = (iso) => Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 86400000));
 const ago = (iso) => { const d = daysAgo(iso); return d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
 const escapeHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -48,7 +48,6 @@ class DeskPage {
     $("#mode-label").classList.toggle("live", live);
     $("#mode-hint").textContent = live ? "Signed in as coordinator" : "Demo sandbox";
     $("#reset-demo").hidden = live;
-    $("#pool-count").textContent = String(this.active().length);
     this.renderOverview();
     this.renderList();
     this.renderDetail();
@@ -61,78 +60,59 @@ class DeskPage {
   renderOverview() {
     const active = this.active();
     const abo = active.filter(aboBlocked).length;
-    const longest = active.length ? Math.max(...active.map((p) => daysAgo(p.createdAt))) : 0;
-    const vitals = [
-      [active.length, "", "Pairs waiting", "var(--teal)"],
-      [abo, "", "Blocked by blood group", "var(--coral)"],
-      [active.length - abo, "", "Blocked by antibodies", "var(--waits)"],
-      [longest, "days", "Longest wait", "var(--human)"],
-    ];
-    const box = $("#vitals");
-    if (box.children.length !== 4) {
-      box.replaceChildren(
-        ...vitals.map(() => {
-          const d = document.createElement("div");
-          d.className = "vital";
-          d.innerHTML = `<div class="numeral"></div><p></p><span class="bar"></span>`;
-          return d;
-        }),
-      );
-    }
-    vitals.forEach(([n, unit, label, color], i) => {
-      const d = box.children[i];
-      d.style.setProperty("--vital-color", color);
-      const num = d.querySelector(".numeral");
-      if (!num.querySelector("small") && unit) {
-        const s = document.createElement("small");
-        s.textContent = unit;
-        num.append(s);
-      }
-      countUp(num, n);
-      d.querySelector("p").textContent = label;
-    });
+    const hla = active.length - abo;
+    const words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+    const count = words[active.length] ?? String(active.length);
+    $("#overview-title").textContent = `${count} ${active.length === 1 ? "pair is" : "pairs are"} waiting for a kidney`;
 
-    // recipient blood group (rows) against their own donor's (columns)
-    const t = document.createElement("table");
-    t.innerHTML = `<thead><tr><th></th>${GROUPS.map((g) => `<th>${g}</th>`).join("")}</tr></thead>`;
-    const tb = document.createElement("tbody");
-    GROUPS.forEach((rg, ri) => {
-      const tr = document.createElement("tr");
-      const th = document.createElement("th");
-      th.textContent = rg;
-      tr.append(th);
-      GROUPS.forEach((dg, ci) => {
-        const td = document.createElement("td");
-        const n = active.filter((p) => p.recipient.bloodGroup === rg && p.donor.bloodGroup === dg).length;
-        const blocked = !ABO[dg].includes(rg);
-        td.textContent = n ? String(n) : "";
-        td.className = n ? (blocked ? "abo" : "ab") : "zero";
-        td.style.animationDelay = `${(ri * 4 + ci) * 25}ms`;
-        td.title = `Recipient ${rg}, donor ${dg}: ${n} pair${n === 1 ? "" : "s"}${blocked ? ", blocked by blood group" : ""}`;
-        tr.append(td);
-      });
-      tb.append(tr);
-    });
-    t.append(tb);
-    const cap = document.createElement("caption");
-    cap.className = "axis";
-    cap.textContent = "Recipient group down, donor group across";
-    cap.style.captionSide = "bottom";
-    t.append(cap);
-    $("#matrix").replaceChildren(t);
+    // the ring
+    const open = (token) => { this.selected = token; go("pool"); this.renderList(); this.renderDetail(); };
+    const { cycles } = active.length ? (() => { const r = buildRing(active, ABO, open); $("#ring").replaceChildren(r.svg); return r; })() : ($("#ring").replaceChildren(), { cycles: [] });
+    const outside = active.length - new Set(cycles.flat()).size;
+    $("#ring-foot").textContent = !active.length
+      ? "Register a pair to see it here."
+      : cycles.length
+        ? `${outside} ${outside === 1 ? "pair needs" : "pairs need"} another hospital's pool.`
+        : "Every pair here needs another hospital's pool.";
 
-    const items = [...this.state.pairs].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 12);
+    // why: one bar, two causes
+    const why = $("#why");
+    const share = (n) => (active.length ? (n / active.length) * 100 : 0);
+    why.innerHTML = `
+      <div class="why-bar" role="img"><span class="seg-abo"></span><span class="seg-hla"></span></div>
+      <div class="why-keys">
+        <div class="why-key abo"><span class="why-n numeral"></span><span class="why-l">Blood group</span></div>
+        <div class="why-key hla"><span class="why-n numeral"></span><span class="why-l">Antibodies</span></div>
+      </div>`;
+    why.querySelector(".why-bar").setAttribute("aria-label", `${abo} blocked by blood group, ${hla} by antibodies`);
+    requestAnimationFrame(() => {
+      why.querySelector(".seg-abo").style.flexBasis = `${share(abo)}%`;
+      why.querySelector(".seg-hla").style.flexBasis = `${share(hla)}%`;
+    });
+    countUp(why.querySelector(".abo .why-n"), abo);
+    countUp(why.querySelector(".hla .why-n"), hla);
+
+    // waiting longest, with each wait drawn against the longest
+    const waiting = [...active].sort((x, y) => Date.parse(x.createdAt) - Date.parse(y.createdAt));
+    const most = Math.max(1, ...waiting.map((p) => daysAgo(p.createdAt)));
     $("#activity").replaceChildren(
-      ...items.map((p, i) => {
+      ...waiting.map((p, i) => {
         const li = document.createElement("li");
-        if (p.status === "withdrawn") li.className = "out";
-        li.style.animationDelay = `${i * 40}ms`;
-        const s = document.createElement("span");
-        s.textContent = `${p.recipientName} and ${p.donorName}`;
-        const time = document.createElement("time");
+        li.style.animationDelay = `${i * 50}ms`;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "wait-row";
         const d = daysAgo(p.createdAt);
-        time.textContent = `${p.status === "withdrawn" ? "Withdrawn" : "Registered"} ${d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`}, ${p.token}`;
-        li.append(s, time);
+        b.innerHTML = `<span class="w-who"><strong></strong><small></small></span><span class="w-days"><b></b> d</span><span class="w-bar"><i></i></span>`;
+        b.querySelector("strong").textContent = `${p.recipientName} and ${p.donorName}`;
+        b.querySelector("small").textContent = `${p.token}, ${aboBlocked(p) ? `${p.donor.bloodGroup} to ${p.recipient.bloodGroup}` : "antibodies"}`;
+        b.querySelector("b").textContent = String(d);
+        const bar = b.querySelector(".w-bar i");
+        bar.className = aboBlocked(p) ? "abo" : "hla";
+        bar.style.setProperty("--w", `${Math.max(4, (d / most) * 100)}%`);
+        bar.style.animationDelay = `${300 + i * 60}ms`;
+        b.addEventListener("click", () => open(p.token));
+        li.append(b);
         return li;
       }),
     );

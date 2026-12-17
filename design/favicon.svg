@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MIRROR">
   <title>MIRROR</title>
-  <rect width="64" height="64" rx="14" fill="#fbf7f1"/>
+  <rect width="64" height="64" rx="14" fill="#ecf1f2"/>
   <defs>
     <clipPath id="l"><path d="M5 52 C9 34 16 25 24 25 C33 25 39 35 46 52 C38 46 31 44 24 44 C16 44 10 47 5 52 Z"/></clipPath>
   </defs>

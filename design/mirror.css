@@ -1,5 +1,5 @@
 /* MIRROR design system, v4: the brand kit from the MIRROR poster.
-   Deep navy, teal and coral on warm cream, with a soft sage wave.
+   Deep navy, teal and coral on a cool mist canvas, with a soft sage wave.
    Atkinson Hyperlegible Next for everything (200 to 700); its mono cut only for
    alleles, tokens and reports. */
 
@@ -30,11 +30,12 @@
   --frame-ink-2: #9cb0c3;
 
   /* panels */
-  --canvas: var(--cream);
+  --mist: #ecf1f2;
+  --canvas: var(--mist);
   --surface: #ffffff;
-  --subtle: #f4efe6;
-  --line: #ebe4d8;
-  --line-strong: #dcd2c3;
+  --subtle: #f1f5f6;
+  --line: #e0e7e9;
+  --line-strong: #c9d4d8;
   --ink: #12273a;
   --ink-2: #4d5d6c;
   --ink-3: #8794a1;
