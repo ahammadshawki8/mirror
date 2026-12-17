@@ -1,12 +1,12 @@
 {
   "id": "a",
-  "code": "WK",
-  "name": "Wadi Karam Renal Institute",
+  "code": "AH",
+  "name": "Amber Hills Kidney Institute",
   "city": "Amman",
   "region": "levant",
-  "accent": "#2e6a5c",
+  "accent": "#c98a2b",
   "seed": 1101,
-  "worker": "wadi-karam",
-  "d1": "a624f1c3-9d70-42e8-82e3-992d94525ca3",
-  "d1name": "mirror-wadi-karam"
+  "worker": "amber-hills",
+  "d1name": "mirror-amber-hills",
+  "d1": "1b2fc1fb-15d4-40f6-aec2-b3c606f4f4d0"
 }
