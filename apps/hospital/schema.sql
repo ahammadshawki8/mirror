@@ -32,3 +32,19 @@ CREATE TABLE IF NOT EXISTS disclosures (
 
 CREATE INDEX IF NOT EXISTS pairs_scope ON pairs (scope, created_at);
 CREATE INDEX IF NOT EXISTS disclosures_scope ON disclosures (scope, at);
+
+-- This hospital's answers on loops the Exchange proposed. key makes a resend harmless.
+CREATE TABLE IF NOT EXISTS votes (
+  proposal TEXT PRIMARY KEY,
+  vote TEXT NOT NULL,               -- yes | no, final
+  key TEXT NOT NULL,                -- idempotency key sent with the vote
+  state TEXT NOT NULL,              -- sending | recorded | refused | unknown
+  at TEXT NOT NULL
+);
+
+-- Private status links for families: the code is all the link carries.
+CREATE TABLE IF NOT EXISTS family_links (
+  code TEXT PRIMARY KEY,
+  scope TEXT NOT NULL,
+  token TEXT NOT NULL
+);

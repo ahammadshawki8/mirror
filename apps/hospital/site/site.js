@@ -1,24 +1,16 @@
 // Mounts the reference runtime in the desk's assistant panel and owns the
 // confirmation dialog for irreversible actions. Adapted from the agentify-website
 // skill's template (Apache-2.0); see runtime/LICENSE.txt.
-import { App } from "./app.js";
+// Shared by every MIRROR site; each site brings its own dialogs.js.
 import { initVoice } from "./js/voice.js";
 import { createKip, kipDataUrl } from "./js/kip.js";
-import { registerMoves } from "./js/pilot.js";
+import { openDialog, keepFocusInChat } from "./js/dialog.js";
+import { DIALOGS, GREETING, dialogContent, beforeDialog } from "./dialogs.js";
 
-const DIALOGS = {
-  register_pair: {
-    title: "Register this pair with the exchange?",
-    sentence: "The pair joins this hospital's pool. Names stay on this hospital's server; other hospitals only ever see the pair's token and the results of private checks.",
-    confirm: "Register the pair",
-    decline: "Not yet",
-  },
-};
+export { confirmAction } from "./js/dialog.js";
+export * from "./dialogs.js";
 
 export class AssistantMount {
-  static GREETING =
-    "Hi, I'm Kip. I read lab reports with the names removed, fill in the check, and register the pair once you confirm. Load a report on New pair, then ask me to read it.";
-
   static async start() {
     const status = document.querySelector("#assistant-status");
     const kip = createKip({ size: 38, mood: "idle" });
@@ -89,7 +81,7 @@ export class AssistantMount {
       return card;
     };
     const first = msgs?.querySelector(".ns-msg.bot");
-    if (first) first.textContent = AssistantMount.GREETING;
+    if (first) first.textContent = GREETING;
     AssistantMount.kip?.setMood("wave", 2200);
     setTimeout(() => { if (refresh() && msgs) msgs.append(notice()); }, 1600);
     const kip = AssistantMount.kip;
@@ -131,7 +123,7 @@ export class AssistantMount {
     if (!own) return AssistantMount.defaultReview(items);
     const content = dialogContent(items[0]);
     if (content.refusal) throw new Error(content.refusal);
-    await registerMoves();
+    await beforeDialog(items[0]);
     const ok = await openDialog(content);
     keepFocusInChat();
     return ok;
@@ -151,104 +143,6 @@ export class AssistantMount {
     const decision = await answer;
     keepFocusInChat();
     return decision;
-  }
-}
-
-function dialogContent(item) {
-  const words = DIALOGS[item.action];
-  const exact = `${item.action} on ${item.origin} (${item.effect})\n${JSON.stringify(item.arguments, null, 2)}`;
-  if (item.action !== "register_pair") return { ...words, details: {}, exact };
-  const c = App.page.checkRegister(item.arguments?.expectedVersion);
-  if (!c.ok) return { ...words, refusal: c.reason, details: {}, exact };
-  return {
-    ...words,
-    exact,
-    details: {
-      Recipient: `${c.recipientName}, group ${c.summary.recipient.bloodGroup}`,
-      "Recipient's unacceptable antigens": c.summary.recipient.unacceptable.join(", ") || "None",
-      Donor: `${c.donorName} (${c.relation}), group ${c.summary.donor.bloodGroup}, age ${c.summary.donor.age}`,
-      "Donor's antigens": c.summary.donor.antigens.join(", "),
-    },
-  };
-}
-
-/** A confirmation for the page's own irreversible buttons, such as withdrawing a pair. */
-export function confirmAction({ title, sentence, details = {}, confirm, decline, exact = "" }) {
-  return openDialog({ title, sentence, details, confirm, decline, exact });
-}
-
-/** The confirmation used by the page's own Register button too. */
-export async function confirmRegister(version) {
-  const content = dialogContent({ action: "register_pair", origin: location.origin, effect: "irreversible", arguments: { expectedVersion: version } });
-  if (content.refusal) {
-    const v = document.querySelector("#verdict");
-    v.textContent = content.refusal;
-    v.className = "verdict breaks";
-    return false;
-  }
-  return openDialog(content);
-}
-
-function openDialog(content) {
-  return new Promise((resolve) => {
-    const dialog = document.createElement("dialog");
-    dialog.className = "review";
-    dialog.setAttribute("aria-labelledby", "review-dialog-title");
-    const h = document.createElement("h2");
-    h.id = "review-dialog-title";
-    h.textContent = content.title;
-    h.tabIndex = -1;
-    h.autofocus = true;
-    const p = document.createElement("p");
-    p.textContent = content.sentence;
-    const body = document.createElement("div");
-    body.className = "d-body";
-    body.append(h, p);
-    dialog.append(body);
-    const entries = Object.entries(content.details);
-    if (entries.length) {
-      const dl = document.createElement("dl");
-      for (const [k, v] of entries) {
-        const dt = document.createElement("dt");
-        dt.textContent = k;
-        const dd = document.createElement("dd");
-        dd.textContent = String(v);
-        dl.append(dt, dd);
-      }
-      body.append(dl);
-    }
-    const exact = document.createElement("details");
-    const sum = document.createElement("summary");
-    sum.textContent = "Technical details";
-    const pre = document.createElement("pre");
-    pre.textContent = content.exact;
-    exact.append(sum, pre);
-    if (!entries.length) exact.open = true;
-    body.append(exact);
-    const actions = document.createElement("div");
-    actions.className = "actions";
-    const yes = document.createElement("button");
-    yes.className = "btn commit";
-    yes.textContent = content.confirm;
-    yes.addEventListener("click", () => dialog.close("confirm"));
-    const no = document.createElement("button");
-    no.className = "btn ghost";
-    no.textContent = content.decline;
-    no.addEventListener("click", () => dialog.close("decline"));
-    actions.append(no, yes);
-    dialog.append(actions);
-    dialog.addEventListener("close", () => {
-      dialog.remove();
-      resolve(dialog.returnValue === "confirm");
-    });
-    document.body.append(dialog);
-    dialog.showModal();
-  });
-}
-
-function keepFocusInChat() {
-  if (document.activeElement === document.body || document.activeElement === null) {
-    document.querySelector("#ns-input")?.focus();
   }
 }
 

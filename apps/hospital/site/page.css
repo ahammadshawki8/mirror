@@ -550,68 +550,6 @@ html.intro-out .app { animation: app-in 900ms 150ms var(--ease) backwards; }
 .tour-offer p { margin: 0; font-size: var(--t-13); color: var(--ink-2); }
 .tour-offer .z-icon { color: var(--coral); background: var(--accent-wash); }
 
-/* ---------- Kip, the assistant ---------- */
-.kip { --lx: 0px; --ly: 0px; display: inline-block; width: var(--kip); height: var(--kip); flex: none; line-height: 0; }
-.kip-svg { width: 100%; height: 100%; overflow: visible; }
-.kip .k-ground { fill: var(--navy); opacity: 0.1; transform-box: fill-box; transform-origin: center; animation: kip-ground 3.6s ease-in-out infinite; }
-@keyframes kip-ground { 50% { transform: scaleX(0.92); opacity: 0.07; } }
-.kip .k-bob { transform-box: fill-box; transform-origin: 50% 100%; animation: kip-breathe 3.6s ease-in-out infinite; }
-@keyframes kip-breathe { 50% { transform: translateY(-1.2px) scale(1.012, 0.988); } }
-.kip .k-face { transform: translate(var(--lx), var(--ly)); transition: transform 380ms var(--spring); }
-.kip .k-open { fill: var(--navy); }
-.kip .k-glint { fill: #fff; }
-.kip .k-lid { transform-box: fill-box; transform-origin: center; animation: kip-blink 5.2s infinite; transition: transform 260ms var(--spring), opacity 160ms; }
-.kip .k-eye.r .k-lid { animation-delay: 40ms; }
-@keyframes kip-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(0.12); } }
-.kip .k-happy, .kip .k-shut { fill: none; stroke: var(--navy); stroke-width: 1.9; stroke-linecap: round; opacity: 0; transition: opacity 160ms; }
-.kip .k-brow { fill: none; stroke: var(--navy); stroke-width: 1.6; stroke-linecap: round; opacity: 0; transition: opacity 160ms; }
-.kip .k-mouth { opacity: 0; transition: opacity 160ms; }
-.kip .k-mouth.smile, .kip .k-mouth.flat { fill: none; stroke: var(--navy); stroke-width: 1.8; stroke-linecap: round; }
-.kip .k-mouth.grin, .kip .k-mouth.oh { fill: var(--navy); }
-.kip .k-think, .kip .k-waves, .kip .k-spark, .kip .k-z { opacity: 0; transition: opacity 200ms; }
-.kip .k-think circle { fill: var(--teal); }
-.kip .k-waves path, .kip .k-spark path { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round; }
-.kip .k-z { font: 700 11px var(--font); fill: var(--ink-3); }
-
-/* idle and point: open eyes, small smile */
-.kip:is([data-mood="idle"], [data-mood="point"]) .k-mouth.smile { opacity: 1; }
-/* happy and wave: arched eyes, open grin */
-.kip:is([data-mood="happy"], [data-mood="wave"]) .k-lid { opacity: 0; }
-.kip:is([data-mood="happy"], [data-mood="wave"]) .k-happy { opacity: 1; }
-.kip:is([data-mood="happy"], [data-mood="wave"]) .k-mouth.grin { opacity: 1; }
-.kip[data-mood="happy"] .k-bob { animation: kip-hop 900ms var(--spring) 2; }
-.kip[data-mood="happy"] .k-spark { opacity: 1; animation: kip-twinkle 900ms ease-in-out infinite; }
-@keyframes kip-hop { 30% { transform: translateY(-4px) scale(0.97, 1.04); } 60% { transform: translateY(0) scale(1.04, 0.96); } }
-@keyframes kip-twinkle { 50% { opacity: 0.3; } }
-.kip[data-mood="wave"] .k-bob { animation: kip-wave 1.2s ease-in-out infinite; transform-origin: 50% 90%; }
-@keyframes kip-wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(7deg); } }
-/* thinking: eyes up and aside, flat mouth, thought dots */
-.kip[data-mood="thinking"] .k-face { transform: translate(2px, -2px); }
-.kip[data-mood="thinking"] .k-mouth.flat { opacity: 1; }
-.kip[data-mood="thinking"] .k-think { opacity: 1; }
-.kip[data-mood="thinking"] .k-think circle { animation: kip-dots 1.2s ease-in-out infinite; }
-.kip[data-mood="thinking"] .k-think circle:nth-child(2) { animation-delay: 0.2s; } .kip[data-mood="thinking"] .k-think circle:nth-child(3) { animation-delay: 0.4s; }
-@keyframes kip-dots { 50% { opacity: 0.25; } }
-/* listening: wide eyes, small round mouth, sound waves */
-.kip[data-mood="listening"] .k-lid { transform: scale(1.12); animation: none; }
-.kip[data-mood="listening"] .k-mouth.oh { opacity: 1; }
-.kip[data-mood="listening"] .k-waves { opacity: 1; }
-.kip[data-mood="listening"] .k-waves path { animation: kip-dots 1s ease-in-out infinite; }
-.kip[data-mood="listening"] .k-waves path + path { animation-delay: 0.25s; }
-/* concerned: slanted brows, flat mouth, a slight tilt */
-.kip[data-mood="concerned"] .k-brow { opacity: 1; }
-.kip[data-mood="concerned"] .k-mouth.flat { opacity: 1; }
-.kip[data-mood="concerned"] .k-bob { animation: none; transform: rotate(-5deg); transition: transform 400ms var(--spring); }
-/* surprised: tall eyes, round mouth */
-.kip[data-mood="surprised"] .k-lid { transform: scale(1.18, 1.25); animation: none; }
-.kip[data-mood="surprised"] .k-mouth.oh { opacity: 1; }
-.kip[data-mood="surprised"] .k-bob { animation: kip-hop 600ms var(--spring) 1; }
-/* sleep: closed eyes, z */
-.kip[data-mood="sleep"] .k-lid { opacity: 0; }
-.kip[data-mood="sleep"] .k-shut { opacity: 1; }
-.kip[data-mood="sleep"] .k-mouth.flat { opacity: 1; }
-.kip[data-mood="sleep"] .k-z { opacity: 1; animation: kip-dots 2s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .kip *, .kip .k-bob { animation: none !important; } }
 
 .dock-head h2 { gap: 8px; }
 .dock-kip { display: inline-flex; margin-right: 2px; }
@@ -639,3 +577,37 @@ html.intro-out .app { animation: app-in 900ms 150ms var(--ease) backwards; }
 .dock-kip { transition: opacity 260ms var(--ease), transform 360ms var(--spring); }
 .dock-kip.away { opacity: 0; transform: scale(0.5); }
 dialog [tabindex="-1"]:focus, dialog [tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
+
+/* ---------- loops proposed by the Exchange ---------- */
+#view-loops { grid-template-rows: auto minmax(0, 1fr); }
+.loops-list { min-height: 0; overflow: auto; display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; align-content: start; padding: 2px; }
+.loop-card { padding: 18px 20px 16px; gap: 14px; }
+.loop-card.committed { border-color: rgba(31, 133, 119, 0.45); box-shadow: 0 0 0 3px var(--holds-wash), var(--shadow-1); }
+.loop-card.released { opacity: 0.75; }
+.loop-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.loop-id { font-family: var(--mono); font-size: var(--t-12); color: var(--ink-3); }
+.loop-head h2 { font-size: var(--t-16); font-weight: 600; margin-top: 3px; }
+.loop-chain { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.loop-chain li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 20px; background: var(--subtle); font-size: var(--t-13); color: var(--ink-2); }
+.loop-chain li + li::before { content: ""; width: 14px; height: 2px; margin-left: -18px; margin-right: 2px; background: var(--line-strong); }
+.loop-chain li b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface); border: 1.5px solid var(--line-strong); font-size: var(--t-12); color: var(--ink); }
+.loop-chain li.yes { background: var(--holds-wash); color: var(--teal); }
+.loop-chain li.yes b { border-color: var(--teal); background: var(--teal); color: #fff; }
+.loop-chain li.no { background: var(--breaks-wash); color: var(--breaks); }
+.loop-chain li.no b { border-color: var(--breaks); background: var(--breaks); color: #fff; }
+.loop-chain li.me b { box-shadow: 0 0 0 3px var(--accent-wash); }
+.loop-k { font-size: var(--t-13); color: var(--ink-3); font-weight: 600; margin-bottom: 6px; }
+.loop-pairs { display: grid; gap: 6px; }
+.loop-pair { display: flex; align-items: center; gap: 10px; font-size: var(--t-14); }
+.loop-pair .tok { font-family: var(--mono); font-size: var(--t-13); font-weight: 500; }
+.loop-pair .glyph { display: inline-flex; align-items: center; gap: 5px; font-size: var(--t-13); font-weight: 700; }
+.loop-pair .glyph b { display: inline-grid; place-items: center; min-width: 28px; height: 24px; padding: 0 5px; border-radius: 6px; background: var(--subtle); }
+.loop-pair .glyph i { width: 10px; height: 1.5px; background: var(--line-strong); }
+.loop-pair .nm { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loop-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.loop-note { font-size: var(--t-13); color: var(--ink-2); }
+.loop-actions { display: flex; gap: 6px; flex: none; }
+.loops-empty { grid-column: 1 / -1; display: grid; justify-items: center; gap: 6px; text-align: center; padding: 60px 20px; }
+.loops-empty .z-icon { width: 52px; height: 52px; border-radius: 16px; margin-bottom: 6px; }
+.loops-empty .drop-sub { max-width: 420px; }
+.nav-dot { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 3px rgba(238, 123, 91, 0.25); animation: pulse 2.4s infinite; }

@@ -16,7 +16,7 @@ const list = (text) =>
     .split(/[\s,;|]+/)
     .map((x) => x.trim())
     .filter(Boolean);
-const VIEWS = { overview: "Overview", intake: "New pair", pool: "Pairs", privacy: "Privacy" };
+const VIEWS = { overview: "Overview", intake: "New pair", pool: "Pairs", loops: "Loops", privacy: "Privacy" };
 const ABO = { O: ["O", "A", "B", "AB"], A: ["A", "AB"], B: ["B", "AB"], AB: ["AB"] };
 const daysAgo = (iso) => Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 86400000));
 const ago = (iso) => { const d = daysAgo(iso); return d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
@@ -182,6 +182,7 @@ class DeskPage {
       <div class="d-head">
         <div><p></p><h2></h2></div>
         <div class="d-actions">
+          <button class="btn sm ghost" type="button" data-act="family" data-tip="Copy the family's private status link"><svg class="icon"><use href="#i-family"/></svg>Family link</button>
           <button class="btn sm" type="button" data-act="pdf"><svg class="icon"><use href="#i-pdf"/></svg>Summary PDF</button>
           <button class="btn sm ghost danger icon-only" type="button" data-act="withdraw" data-tip="Withdraw this pair" aria-label="Withdraw this pair"><svg class="icon"><use href="#i-trash"/></svg></button>
         </div>
@@ -204,9 +205,154 @@ class DeskPage {
     box.querySelector(".d").replaceChildren(donorFacts, ...p.donor.antigens.filter((a) => conflicts.includes(a)).map((a) => chip(a, "breaks")));
     box.querySelector(".s").innerHTML = statusMark(p.status);
     box.querySelector('[data-act="pdf"]').addEventListener("click", () => this.downloadSummary(p));
+    box.querySelector('[data-act="family"]').addEventListener("click", async () => {
+      const link = `${location.origin}/family.html?c=${p.familyCode}`;
+      try { await navigator.clipboard.writeText(link); toast("Family link copied. It opens in a new tab too."); } catch { toast("Family link opened in a new tab"); }
+      window.open(link, "_blank", "noopener");
+    });
     const w = box.querySelector('[data-act="withdraw"]');
     if (p.status === "withdrawn") w.remove();
     else w.addEventListener("click", () => this.withdraw(p));
+  }
+
+  // ---------- loops proposed by the Exchange ----------
+
+  async loadProposals() {
+    try {
+      const res = await fetch("/api/proposals", { credentials: "same-origin" });
+      this.proposals = await res.json();
+    } catch {
+      this.proposals = { ok: false, reason: "This hospital's server did not answer.", proposals: [] };
+    }
+    this.renderProposals();
+    return this.proposals;
+  }
+
+  /** The proposals as the assistant may see them: tokens and blood groups, never names. */
+  async proposalsForModel() {
+    const p = await this.loadProposals();
+    if (!p.ok) return { ok: false, reason: p.reason };
+    return {
+      ok: true,
+      canAnswer: p.canVote,
+      proposals: p.proposals.map((x) => ({
+        id: x.id, status: x.status, reason: x.reason, loopSize: x.size, hospitals: x.hospitals, answers: x.answers,
+        thisHospitalAnswer: x.myVote, deadline: x.deadline,
+        thisHospitalPairs: x.mineDetail.map((m) => ({ token: m.token, recipientGroup: m.recipientGroup, donorGroup: m.donorGroup })),
+        lastSend: x.local?.state || null,
+      })),
+    };
+  }
+
+  /** The check that answering runs first; the dialog shows its details. */
+  checkVote(id, vote) {
+    const p = this.proposals?.proposals?.find((x) => x.id === id);
+    if (!p) return { ok: false, reason: "That proposal is not on this page. Read the proposals again first.", field: "proposal" };
+    if (!["yes", "no"].includes(vote)) return { ok: false, reason: "Answer yes or no.", field: "vote" };
+    if (!this.proposals.canVote) return { ok: false, reason: "Only this hospital's coordinator can answer. Sign in with the hospital passphrase.", field: "session" };
+    if (p.status !== "open") return { ok: false, reason: `This loop is already ${p.status}: ${p.reason}.`, field: "proposal" };
+    if (p.myVote && p.local?.state !== "unknown") return { ok: false, reason: `This hospital already answered ${p.myVote}. Answers are final.`, field: "vote" };
+    if (p.local && p.local.vote !== vote) return { ok: false, reason: `This hospital's answer ${p.local.vote} is on its way. Answers are final.`, field: "vote" };
+    return { ok: true, proposal: p };
+  }
+
+  /** Sends this hospital's final answer. Irreversible. */
+  async sendVote(id, vote) {
+    const c = this.checkVote(id, vote);
+    if (!c.ok) return c;
+    const res = await fetch(`/api/proposals/${id}/vote`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vote }) });
+    const out = await res.json();
+    await this.loadProposals();
+    if (out.ok) {
+      toast(vote === "yes" ? (out.status === "committed" ? "Every hospital confirmed: the loop is on" : "Confirmed. Waiting for the other hospitals") : "Declined. The loop is released");
+      kipSay(vote === "yes" ? "happy" : "concerned", 2600);
+    } else toast(out.reason, out.unknown ? "warn" : "breaks");
+    return out;
+  }
+
+  renderProposals() {
+    const box = $("#loops-list");
+    if (!box) return;
+    const data = this.proposals || { proposals: [] };
+    const waiting = (data.proposals || []).filter((p) => p.status === "open" && !p.myVote).length;
+    $("#loops-dot").hidden = !waiting;
+    if (!data.ok && data.reason) {
+      box.innerHTML = `<div class="loops-empty"><p class="drop-title"></p></div>`;
+      box.querySelector("p").textContent = data.reason;
+      return;
+    }
+    if (!data.proposals.length) {
+      box.innerHTML = `<div class="loops-empty"><span class="z-icon"><svg class="icon"><use href="#i-loop"/></svg></span><p class="drop-title">No loops proposed yet</p><p class="drop-sub">After a matching round, the Exchange proposes loops that include this hospital's pairs. They appear here for your answer.</p></div>`;
+      return;
+    }
+    box.replaceChildren(...data.proposals.map((p, i) => this.proposalCard(p, data, i)));
+  }
+
+  proposalCard(p, data, i) {
+    const card = document.createElement("article");
+    card.className = `card loop-card ${p.status}`;
+    card.style.animationDelay = `${i * 60}ms`;
+    const label = { open: "Waiting for answers", committed: "Every hospital confirmed", released: "Released" }[p.status];
+    const mark = { open: "waits", committed: "holds", released: "breaks" }[p.status];
+    const glyphId = { open: "s-half", committed: "s-done", released: "s-off" }[p.status];
+    const left = Date.parse(p.deadline) - Date.now();
+    const hours = Math.max(0, Math.floor(left / 3600e3)), mins = Math.max(0, Math.floor((left % 3600e3) / 60e3));
+    card.innerHTML = `
+      <header class="loop-head">
+        <div><p class="loop-id"></p><h2></h2></div>
+        <span class="mark ${mark}">${glyph(glyphId)}<span></span></span>
+      </header>
+      <ol class="loop-chain"></ol>
+      <div class="loop-mine"><p class="loop-k">This hospital's pairs in the loop</p><div class="loop-pairs"></div></div>
+      <footer class="loop-foot"><p class="loop-note"></p><div class="loop-actions"></div></footer>`;
+    card.querySelector(".loop-id").textContent = p.id;
+    card.querySelector("h2").textContent = `A loop of ${p.size} transplants across ${p.hospitals.length} hospitals`;
+    card.querySelector(".mark span").textContent = label;
+    const chain = card.querySelector(".loop-chain");
+    for (const h of p.hospitals) {
+      const li = document.createElement("li");
+      const a = p.answers[h];
+      li.className = a === "yes" ? "yes" : a === "no" ? "no" : "wait";
+      li.innerHTML = `<b></b><span></span>`;
+      li.querySelector("b").textContent = h;
+      li.querySelector("span").textContent = a === "yes" ? "Confirmed" : a === "no" ? "Declined" : "Waiting";
+      if (h === this.state.hospital.code) li.classList.add("me");
+      chain.append(li);
+    }
+    card.querySelector(".loop-pairs").replaceChildren(
+      ...p.mineDetail.map((m) => {
+        const d = document.createElement("div");
+        d.className = "loop-pair";
+        d.innerHTML = `<span class="tok"></span><span class="glyph"><b></b><i></i><b></b></span><span class="nm"></span>`;
+        d.querySelector(".tok").textContent = m.token;
+        const [rb, db] = d.querySelectorAll(".glyph b");
+        rb.textContent = m.recipientGroup || "?";
+        db.textContent = m.donorGroup || "?";
+        d.querySelector(".nm").textContent = m.names || "";
+        return d;
+      }),
+    );
+    const note = card.querySelector(".loop-note");
+    const actions = card.querySelector(".loop-actions");
+    if (p.status === "committed") note.textContent = "Every hospital confirmed. The transplant teams plan the surgeries next.";
+    else if (p.status === "released") note.textContent = `Released: ${p.reason}. The pairs return to the pool.`;
+    else if (p.local?.state === "unknown") note.textContent = `Your answer ${p.local.vote} was sent, but the Exchange did not reply. Sending it again cannot count twice.`;
+    else if (p.myVote) note.textContent = `You answered ${p.myVote}. Answer by ${hours} h ${mins} min for the others.`;
+    else note.textContent = data.canVote ? `Answer within ${hours} h ${mins} min. Your answer is final.` : "Sign in as the coordinator to answer.";
+    const btn = (text, vote, cls) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `btn sm ${cls}`;
+      b.textContent = text;
+      b.dataset.vote = vote;
+      b.dataset.id = p.id;
+      return b;
+    };
+    if (p.status === "open" && data.canVote) {
+      if (p.local?.state === "unknown") actions.append(btn("Send the same answer again", p.local.vote, "primary"));
+      else if (!p.myVote) actions.append(btn("Decline", "no", "ghost"), btn("Confirm the loop", "yes", "commit"));
+    }
+    return card;
   }
 
   whyIncompatible(p) {
@@ -671,6 +817,7 @@ function go(view) {
   }
   if (active) $(".nav-ink").style.transform = `translateY(${active.offsetTop}px)`;
   $("#crumb").textContent = VIEWS[view];
+  if (view === "loops" && App.page) App.page.loadProposals();
 }
 
 const glyph = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -776,6 +923,15 @@ if (typeof window !== "undefined") {
   new ResizeObserver(() => fitList($("#activity"))).observe($("#activity"));
   $("#view-intake").addEventListener("input", updateSteps);
   $("#start-tour").addEventListener("click", startTour);
+  $("#refresh-loops").addEventListener("click", () => page.loadProposals());
+  $("#loops-list").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-vote]");
+    if (!b) return;
+    const { confirmExchange } = await import("./site.js");
+    if (await confirmExchange(b.dataset.id, b.dataset.vote)) await page.sendVote(b.dataset.id, b.dataset.vote);
+  });
+  setInterval(() => { if (location.hash === "#loops" && !document.hidden) page.loadProposals(); }, 20000);
+  page.loadProposals();
   if (!navigator.webdriver || /[?&]tour\b/.test(location.search)) setTimeout(offerTour, document.documentElement.classList.contains("intro") ? 3700 : 1200);
   new MutationObserver(updateSteps).observe($("#verdict"), { attributes: true, childList: true, characterData: true, subtree: true });
   updateSteps();

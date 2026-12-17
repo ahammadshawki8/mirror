@@ -4,7 +4,7 @@
 // Every action calls the same page method as the page's own buttons, and Kip acts it
 // out on screen first (js/pilot.js) so the coordinator sees each step happen.
 import { App } from "./app.js";
-import { glanceDesk, readReportMoves, fillMoves, verdictMoves, doneMoves } from "./js/pilot.js";
+import { glanceDesk, readReportMoves, fillMoves, verdictMoves, doneMoves, loopsMoves } from "./js/pilot.js";
 
 const typingSchema = (description) => ({
   type: "array",
@@ -99,6 +99,35 @@ class SiteActions {
         if (out.ok) doneMoves(`Registered as ${out.token}`);
         return out;
       },
+    });
+
+    actions.register({
+      name: "read_proposals",
+      description:
+        "Read the loops the MIRROR Exchange proposed that involve this hospital's pairs: each proposal's id, status (open, committed or released), how many hospitals it spans, each hospital's answer so far, this hospital's own answer, the deadline, and this hospital's pairs in it as tokens with blood groups. Never contains names. Changes nothing.",
+      effect: "read",
+      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      execute: async () => {
+        await loopsMoves();
+        return App.page.proposalsForModel();
+      },
+    });
+
+    actions.register({
+      name: "confirm_exchange",
+      description:
+        "Send this hospital's final answer on one proposed loop to the MIRROR Exchange: yes to confirm, no to decline. The loop happens only if every hospital confirms; one no releases it. Call it only when the coordinator asks. The coordinator confirms in a dialog first. Returns the loop's new status, or ok false with a reason; if the Exchange did not answer, the outcome is unknown and the same answer can be sent again.",
+      effect: "irreversible",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["proposal", "vote"],
+        properties: {
+          proposal: { type: "string", minLength: 6, maxLength: 62, description: "The proposal id from read_proposals." },
+          vote: { type: "string", enum: ["yes", "no"], description: "yes to confirm the loop, no to decline it." },
+        },
+      },
+      execute: (args) => App.page.sendVote(args.proposal, args.vote),
     });
   }
 }

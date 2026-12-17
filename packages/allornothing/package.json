@@ -1,0 +1,10 @@
+{
+  "name": "allornothing",
+  "version": "0.1.0",
+  "description": "All-or-nothing commit for a multi-party proposal: final idempotent votes, one no releases, deadline release. No dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "exports": "./src/index.mjs",
+  "files": ["src"],
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}

@@ -8,6 +8,8 @@
 
 import { checkPair } from "../../../packages/mirror-hla/src/index.mjs";
 import { makePool, labReports, rng } from "../../../packages/mirror-hla/src/synthetic.mjs";
+import { isFederationPath, federationStep, publicKey, prescreen } from "./federation.mjs";
+import { listProposals, vote, familyCodes, familyStatus } from "./commit.mjs";
 
 const SANDBOX_COOKIE = "mirror_sandbox";
 const COORD_COOKIE = "mirror_coord";
@@ -33,6 +35,20 @@ export default {
 
 async function route(request, env, ctx, url) {
   const hospital = JSON.parse(env.HOSPITAL);
+  const path0 = url.pathname;
+
+  // Federation steps come from the Exchange's server, signed; they never use a session.
+  if (request.method === "POST" && isFederationPath(path0)) {
+    await ensureSeeded(env, hospital, "live");
+    return json(await federationStep(env, hospital, path0, await readJson(request, 512 * 1024)));
+  }
+  if (request.method === "GET" && path0 === "/api/federation/key") {
+    return json({ code: hospital.code, name: hospital.name, publicKey: env.MIRROR_SECRET ? await publicKey(env) : null });
+  }
+  if (request.method === "GET" && /^\/api\/family\/[a-f0-9]{20}$/.test(path0)) {
+    return json(await familyStatus(env, hospital, path0.split("/")[3]));
+  }
+
   const session = await resolveSession(request, env);
   const scope = session.scope;
   const method = request.method;
@@ -58,6 +74,14 @@ async function route(request, env, ctx, url) {
   } else if (method === "POST" && /^\/api\/pairs\/[A-Z0-9-]+\/withdraw$/.test(path)) {
     const token = path.split("/")[3];
     res = json(await withdrawPair(env, scope, token, await readJson(request)));
+  } else if (method === "POST" && path === "/api/prescreen") {
+    // Called by this hospital's own bridge frame when a partner's agent asks.
+    const body = await readJson(request);
+    res = json({ ok: true, ...prescreen(env, body?.offer) });
+  } else if (method === "GET" && path === "/api/proposals") {
+    res = json(await listProposals(env, hospital, session));
+  } else if (method === "POST" && /^\/api\/proposals\/p-[a-z0-9-]+\/vote$/.test(path)) {
+    res = json(await vote(env, hospital, session, path.split("/")[3], await readJson(request)));
   } else if (method === "GET" && path === "/api/disclosures") {
     res = json(await listDisclosures(env, scope));
   } else if (method === "POST" && path === "/api/sandbox/reset") {
@@ -162,8 +186,9 @@ function randomCode(r = Math.random) {
 async function readState(env, hospital, session) {
   const scopeRow = await env.DB.prepare("SELECT version FROM scopes WHERE scope = ?").bind(session.scope).first();
   const { results } = await env.DB.prepare("SELECT * FROM pairs WHERE scope = ? ORDER BY created_at DESC").bind(session.scope).all();
+  const codes = await familyCodes(env, session.scope, results.map((p) => p.token));
   return {
-    hospital: { id: hospital.id, code: hospital.code, name: hospital.name, city: hospital.city },
+    hospital: { id: hospital.id, code: hospital.code, name: hospital.name, city: hospital.city, region: hospital.region },
     mode: session.mode,
     version: scopeRow?.version ?? 0,
     today: new Date().toISOString().slice(0, 10),
@@ -176,6 +201,7 @@ async function readState(env, hospital, session) {
       relation: p.relation,
       recipient: JSON.parse(p.recipient_json),
       donor: JSON.parse(p.donor_json),
+      familyCode: codes[p.token],
     })),
   };
 }
@@ -248,6 +274,7 @@ async function resetScope(env, scope) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM pairs WHERE scope = ?").bind(scope),
     env.DB.prepare("DELETE FROM disclosures WHERE scope = ?").bind(scope),
+    env.DB.prepare("DELETE FROM family_links WHERE scope = ?").bind(scope),
     env.DB.prepare("DELETE FROM scopes WHERE scope = ?").bind(scope),
   ]);
 }
@@ -264,9 +291,9 @@ function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 }
 
-async function readJson(request) {
+async function readJson(request, limit = 64 * 1024) {
   const text = await request.text();
-  if (text.length > 64 * 1024) throw new Error("body too large");
+  if (text.length > limit) throw new Error("body too large");
   try {
     return JSON.parse(text || "{}");
   } catch {

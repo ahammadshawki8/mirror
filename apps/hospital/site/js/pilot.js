@@ -316,3 +316,29 @@ export function doneMoves(text) {
     await sleep(1300);
   });
 }
+
+/** Reading the loops: Kip opens the Loops page and looks over the cards. */
+export function loopsMoves() {
+  return pilot.run(async (p) => {
+    if (!p.live) return;
+    await p.launch();
+    p.say("Checking the loops", "point");
+    await p.open("loops");
+    await sleep(500);
+    await p.to("#loops-list", { at: "top" });
+    await sleep(300);
+  });
+}
+
+/** Before the answer dialog: Kip points at the loop's buttons, then hands over. */
+export function voteMoves(id, vote) {
+  return pilot.run(async (p) => {
+    if (!p.live) return;
+    await p.launch();
+    await p.open("loops");
+    await sleep(400);
+    p.say("Your turn to confirm", "point");
+    const b = document.querySelector(`[data-id="${id}"][data-vote="${vote}"]`) || document.querySelector(`[data-id="${id}"]`);
+    if (b) await p.press(b, { real: false });
+  });
+}

@@ -8,5 +8,23 @@
   "seed": 1101,
   "worker": "amber-hills",
   "d1name": "mirror-amber-hills",
-  "d1": "1b2fc1fb-15d4-40f6-aec2-b3c606f4f4d0"
+  "d1": "1b2fc1fb-15d4-40f6-aec2-b3c606f4f4d0",
+  "port": 8781,
+  "language": "ar",
+  "policy": {
+    "public": "Amber Hills Kidney Institute accepts living kidney donor offers for its recipients after reviewing the donor's age and kidney function.",
+    "rules": [
+      {
+        "kind": "maxAge",
+        "value": 65,
+        "reason": "Donors over 65 are outside this hospital's criteria."
+      },
+      {
+        "kind": "minEgfr",
+        "value": 80,
+        "reason": "This hospital needs a donor eGFR of at least 80."
+      }
+    ],
+    "acceptReason": "Within Amber Hills' donor criteria."
+  }
 }

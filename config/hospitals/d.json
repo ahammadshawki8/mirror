@@ -1,0 +1,30 @@
+{
+  "id": "d",
+  "code": "KT",
+  "name": "Kente Renal Centre",
+  "city": "Accra",
+  "region": "westafrica",
+  "accent": "#2f8a4e",
+  "seed": 4404,
+  "worker": "kente",
+  "d1name": "mirror-kente",
+  "d1": "02f82e7c-08d1-429d-bc34-e6c338de0812",
+  "port": 8784,
+  "language": "en",
+  "policy": {
+    "public": "Kente Renal Centre accepts living donor offers after reviewing the donor's age and kidney function.",
+    "rules": [
+      {
+        "kind": "maxAge",
+        "value": 60,
+        "reason": "Donors over 60 are outside this centre's criteria."
+      },
+      {
+        "kind": "minEgfr",
+        "value": 80,
+        "reason": "This centre needs a donor eGFR of at least 80."
+      }
+    ],
+    "acceptReason": "Within Kente's donor criteria."
+  }
+}

@@ -9,6 +9,7 @@
     <link rel="agent-manifest" href="agent-manifest.json">
     <link rel="stylesheet" href="mirror.css">
     <link rel="stylesheet" href="page.css">
+    <link rel="stylesheet" href="kip.css">
     <style>:root { --hospital: {{accent}}; }</style>
     <script src="intro.js"></script>
     <script type="module" src="app.js"></script>
@@ -52,6 +53,7 @@
           <a class="nav-item" href="#overview" data-view="overview"><svg class="icon"><use href="#i-home"/></svg><span>Overview</span></a>
           <a class="nav-item" href="#intake" data-view="intake"><svg class="icon"><use href="#i-intake"/></svg><span>New pair</span></a>
           <a class="nav-item" href="#pool" data-view="pool"><svg class="icon"><use href="#i-pool"/></svg><span>Pairs</span></a>
+          <a class="nav-item" href="#loops" data-view="loops"><svg class="icon"><use href="#i-loop"/></svg><span>Loops</span><span class="nav-dot" id="loops-dot" hidden></span></a>
           <a class="nav-item" href="#privacy" data-view="privacy"><svg class="icon"><use href="#i-eye"/></svg><span>Privacy</span></a>
           <span class="nav-ink" aria-hidden="true"></span>
         </nav>
@@ -267,6 +269,20 @@
           </section>
 
           <!-- Privacy -->
+          <section class="view" id="view-loops" data-view="loops" aria-labelledby="loops-title" hidden>
+            <div class="view-head">
+              <div>
+                <p class="eyebrow-date">From the MIRROR Exchange</p>
+                <h1 id="loops-title">Loops waiting for an answer</h1>
+              </div>
+              <div class="head-actions">
+                <button class="btn" type="button" id="refresh-loops"><svg class="icon"><use href="#i-reset"/></svg>Refresh</button>
+                <a class="btn primary" href="{{exchangeOrigin}}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-loop"/></svg>Open the Exchange</a>
+              </div>
+            </div>
+            <div class="loops-list" id="loops-list" aria-live="polite"></div>
+          </section>
+
           <section class="view" id="view-privacy" data-view="privacy" aria-labelledby="privacy-title" hidden>
             <div class="view-head">
               <h1 id="privacy-title">Where each piece lives</h1>
@@ -348,6 +364,8 @@
       <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
       <symbol id="i-tour" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+      <symbol id="i-loop" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="5.5" cy="16.5" r="2.2"/><circle cx="18.5" cy="16.5" r="2.2"/><path d="M13.6 6.8l3.6 7.4M16.3 17.4H7.7M6.6 14.4l3.8-7.6"/></symbol>
+      <symbol id="i-family" viewBox="0 0 24 24"><circle cx="8" cy="7" r="2.6"/><circle cx="16.5" cy="8.5" r="2.1"/><path d="M3.5 19c.4-3.4 2.2-5.4 4.5-5.4s4.1 2 4.5 5.4M12.5 19c.3-2.7 1.8-4.3 4-4.3s3.7 1.6 4 4.3"/></symbol>
       <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
       <symbol id="i-dna" viewBox="0 0 24 24"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12M9 6h6M9 18h6"/></symbol>

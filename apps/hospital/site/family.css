@@ -1,0 +1,28 @@
+/* A family's status page: one card, large type, in the family's language. */
+body.family { min-height: 100vh; background: var(--canvas); font-family: var(--font), "Noto Sans Arabic", "Noto Sans Bengali", system-ui, sans-serif; }
+.fam { max-width: 620px; margin: 0 auto; padding: 28px 20px 40px; display: grid; gap: 18px; }
+.fam-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.fam-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.06em; color: var(--navy); }
+.fam-logo { width: 38px; height: 26px; }
+.fam-langs { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.fam-langs button { height: 32px; padding: 0 11px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: var(--t-13); font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.fam-langs button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.fam-card { position: relative; display: grid; gap: 12px; padding: 30px 28px 26px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow-2); animation: card-in 600ms var(--ease) backwards; }
+@keyframes card-in { from { opacity: 0; transform: translateY(12px); } }
+.fam-kip { position: absolute; top: -34px; inset-inline-end: 24px; }
+.fam-for { font-size: var(--t-14); color: var(--ink-3); font-weight: 600; }
+.fam-card h1 { font-size: 2rem; line-height: 1.2; letter-spacing: -0.02em; color: var(--navy); }
+.fam-msg { font-size: 1.15rem; line-height: 1.55; color: var(--ink); }
+.fam-steps { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fam-steps li { position: relative; padding-top: 16px; font-size: var(--t-13); font-weight: 600; color: var(--ink-3); }
+.fam-steps li::before { content: ""; position: absolute; top: 0; inset-inline: 0; height: 6px; border-radius: 3px; background: var(--subtle); }
+.fam-steps li.done { color: var(--teal); }
+.fam-steps li.done::before { background: var(--teal); }
+.fam-steps li.now { color: var(--ink); }
+.fam-steps li.now::before { background: linear-gradient(90deg, var(--coral), var(--sage)); background-size: 200% 100%; animation: fam-flow 2.4s linear infinite; }
+@keyframes fam-flow { to { background-position: -200% 0; } }
+.fam-privacy { display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--holds-wash); color: var(--teal); font-size: var(--t-14); line-height: 1.5; font-weight: 500; }
+.fam-since, .fam-legal { font-size: var(--t-13); color: var(--ink-3); }
+.fam-legal { text-align: center; }
+[dir="rtl"] .fam-msg, [dir="rtl"] .fam-card h1 { line-height: 1.6; }
+@media (prefers-reduced-motion: reduce) { .fam-card, .fam-steps li.now::before { animation: none; } }

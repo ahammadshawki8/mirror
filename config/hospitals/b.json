@@ -1,0 +1,31 @@
+{
+  "id": "b",
+  "code": "AZ",
+  "name": "Azulejo Renal Centre",
+  "city": "Porto",
+  "region": "iberia",
+  "accent": "#2f6fb0",
+  "seed": 2202,
+  "worker": "azulejo",
+  "d1name": "mirror-azulejo",
+  "d1": "42fd6e05-6756-4ce6-9883-a56fb58dfab2",
+  "port": 8782,
+  "language": "pt",
+  "policy": {
+    "public": "Azulejo Renal Centre accepts living donor offers after reviewing the donor's age, kidney function and renal anatomy.",
+    "rules": [
+      {
+        "kind": "ageWithArteries",
+        "age": 60,
+        "arteries": 2,
+        "reason": "Our rule on donors over 60 with two renal arteries."
+      },
+      {
+        "kind": "minEgfr",
+        "value": 75,
+        "reason": "This centre needs a donor eGFR of at least 75."
+      }
+    ],
+    "acceptReason": "Within Azulejo's donor criteria."
+  }
+}

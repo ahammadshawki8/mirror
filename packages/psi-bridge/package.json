@@ -1,0 +1,10 @@
+{
+  "name": "psi-bridge",
+  "version": "0.1.0",
+  "description": "Private set intersection cardinality between two origins over X25519 in WebCrypto, with signed envelopes. No dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "exports": "./src/index.mjs",
+  "files": ["src"],
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}

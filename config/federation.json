@@ -1,0 +1,16 @@
+{
+  "subdomain": "mirrorswap",
+  "exchange": {
+    "code": "EX",
+    "name": "MIRROR Exchange",
+    "worker": "exchange",
+    "port": 8780,
+    "d1": "c0198e5b-0c53-4d20-b563-c72f45d5edae"
+  },
+  "hospitals": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ]
+}

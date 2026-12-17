@@ -1,0 +1,30 @@
+{
+  "id": "c",
+  "code": "SH",
+  "name": "Shapla Kidney Hospital",
+  "city": "Dhaka",
+  "region": "southasia",
+  "accent": "#c2577a",
+  "seed": 3303,
+  "worker": "shapla",
+  "d1name": "mirror-shapla",
+  "d1": "825be7f4-0099-451d-bef3-35e423547b78",
+  "port": 8783,
+  "language": "bn",
+  "policy": {
+    "public": "Shapla Kidney Hospital accepts living donor offers after reviewing the donor's age and body mass index.",
+    "rules": [
+      {
+        "kind": "maxAge",
+        "value": 62,
+        "reason": "Donors over 62 are outside this hospital's criteria."
+      },
+      {
+        "kind": "maxBmi",
+        "value": 32,
+        "reason": "Donor BMI over 32 is outside this hospital's criteria."
+      }
+    ],
+    "acceptReason": "Within Shapla's donor criteria."
+  }
+}
