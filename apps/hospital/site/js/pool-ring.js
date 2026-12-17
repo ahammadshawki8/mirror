@@ -47,7 +47,7 @@ export function buildRing(pairs, abo, onSelect) {
   const svg = el("svg", { viewBox: `0 0 ${S} ${S}`, class: "ring", role: "img", "aria-label": "Pairs in this hospital's pool and the swaps between them" });
   const defs = el("defs", {}, svg);
   const glow = el("filter", { id: "ring-glow", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
-  el("feGaussianBlur", { stdDeviation: 4 }, glow);
+  el("feGaussianBlur", { stdDeviation: 3 }, glow);
 
   // ambient orbit guides
   el("circle", { cx: C, cy: C, r: R + 52, class: "orbit spin" }, svg);
@@ -118,15 +118,15 @@ export function buildRing(pairs, abo, onSelect) {
   // the centre: how many swaps close inside these walls
   const centre = el("g", { class: "centre" }, svg);
   if (cycles.length) {
-    const num = el("text", { x: C, y: C + 14, "text-anchor": "middle", class: "c-num" }, centre);
+    const num = el("text", { x: C, y: C + 10, "text-anchor": "middle", class: "c-num" }, centre);
     num.textContent = String(cycles.length);
-    const cap = el("text", { x: C, y: C + 44, "text-anchor": "middle", class: "c-cap" }, centre);
+    const cap = el("text", { x: C, y: C + 36, "text-anchor": "middle", class: "c-cap" }, centre);
     cap.textContent = cycles.length === 1 ? "swap closes here" : "swaps close here";
   } else {
-    const word = el("text", { x: C, y: C + 4, "text-anchor": "middle", class: "c-word" }, centre);
+    const word = el("text", { x: C, y: C + 2, "text-anchor": "middle", class: "c-word" }, centre);
     word.textContent = "No swap";
-    const cap = el("text", { x: C, y: C + 34, "text-anchor": "middle", class: "c-cap" }, centre);
-    cap.textContent = "closes inside these walls";
+    const cap = el("text", { x: C, y: C + 26, "text-anchor": "middle", class: "c-cap" }, centre);
+    cap.textContent = "closes inside this hospital";
   }
   return { svg, edges, cycles };
 }

@@ -5,6 +5,7 @@ import { checkPair, parseAllele, alleleToAntigen } from "./js/mirror-hla/index.m
 import { redact } from "./js/mirror-hla/redact.mjs";
 import { buildMirror, describe, dotField } from "./js/mirror-viz.js";
 import { buildRing } from "./js/pool-ring.js";
+import { startTour, offerTour } from "./js/tour.js";
 import { readReportFile, makePdf, toCsv, download } from "./js/files.js";
 import { toast, countUp, initTooltips, initPalette } from "./js/ui.js";
 
@@ -271,6 +272,7 @@ class DeskPage {
     card.classList.remove("scanning");
     void card.offsetWidth;
     if (text.trim()) card.classList.add("scanning");
+    updateSteps();
   }
 
   setDocView(view) {
@@ -545,6 +547,19 @@ function fitList(ol) {
   last?.classList.add("last");
 }
 
+/** The New pair stepper: report and names, then a clean check, then register. */
+function updateSteps() {
+  const named = ["#recipient-name", "#donor-name", "#relation"].every((s) => $(s).value.trim());
+  const done = [Boolean($("#report").value.trim()) && named, $("#verdict").classList.contains("holds"), false];
+  const current = done.indexOf(false);
+  for (const li of document.querySelectorAll("#steps li")) {
+    const i = Number(li.dataset.step) - 1;
+    li.className = done[i] ? "done" : i === current ? "current" : "";
+    if (i === current) li.setAttribute("aria-current", "step");
+    else li.removeAttribute("aria-current");
+  }
+}
+
 function renderChips() {
   const donor = new Set(list($("#d-typing").value).map((a) => alleleToAntigen(a)).filter((x) => x.ok).map((x) => x.antigen));
   const ab = document.querySelector("[data-antibodies]");
@@ -757,6 +772,11 @@ if (typeof window !== "undefined") {
   }
 
   new ResizeObserver(() => fitList($("#activity"))).observe($("#activity"));
+  $("#view-intake").addEventListener("input", updateSteps);
+  $("#start-tour").addEventListener("click", startTour);
+  if (!navigator.webdriver || /[?&]tour\b/.test(location.search)) setTimeout(offerTour, document.documentElement.classList.contains("intro") ? 3700 : 1200);
+  new MutationObserver(updateSteps).observe($("#verdict"), { attributes: true, childList: true, characterData: true, subtree: true });
+  updateSteps();
   $("#reset-demo").addEventListener("click", () => page.resetDemo());
   $("#coordinator-toggle").addEventListener("click", (e) => {
     const form = $("#coordinator-form");
@@ -803,6 +823,7 @@ if (typeof window !== "undefined") {
     { group: "Reports", label: "Download a sample report PDF", icon: "i-download", run: run["sample-pdf"] },
     { group: "Pool", label: "Export the pool as CSV", icon: "i-table", run: run["export-csv"] },
     { group: "Pool", label: "Start the demo again", icon: "i-reset", run: () => page.resetDemo() },
+    { group: "Help", label: "Take the guided tour", icon: "i-tour", run: () => startTour() },
     { group: "Assistant", label: "Show or hide the assistant", icon: "i-panel", run: () => $("#toggle-dock").click() },
     ...page.state.pairs.map((p) => ({ group: "Pairs", label: `${p.token}  ${p.recipientName} and ${p.donorName}`, icon: "i-pool", run: () => { page.selected = p.token; go("pool"); page.renderList(); page.renderDetail(); } })),
   ]);

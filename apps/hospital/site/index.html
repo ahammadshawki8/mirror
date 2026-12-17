@@ -88,6 +88,7 @@
             <span class="crumb-here" id="crumb">Overview</span>
           </div>
           <div class="topbar-right">
+            <button class="btn sm ghost tour-btn" type="button" id="start-tour"><svg class="icon"><use href="#i-tour"/></svg>Guided tour</button>
             <button class="cmdk" type="button" id="open-palette"><svg class="icon"><use href="#i-search"/></svg><span>Search or jump to</span><kbd>Ctrl K</kbd></button>
             <button class="btn sm ghost icon-only" type="button" id="toggle-dock" aria-controls="assistant" aria-expanded="true" title="Show or hide the assistant"><svg class="icon"><use href="#i-panel"/></svg></button>
           </div>
@@ -107,8 +108,8 @@
               </div>
             </div>
             <div class="ov-grid">
-              <article class="hero" aria-labelledby="hero-title">
-                <header class="hero-head">
+              <article class="card hero" aria-labelledby="hero-title">
+                <header class="card-head">
                   <h2 id="hero-title">The pool</h2>
                   <ul class="hero-legend" aria-label="Legend">
                     <li><i class="k-abo"></i>Blood group</li>
@@ -136,7 +137,14 @@
           <!-- New pair -->
           <section class="view" id="view-intake" data-view="intake" aria-labelledby="intake-title" hidden>
             <div class="view-head">
-              <h1 id="intake-title">New pair</h1>
+              <div class="title-row">
+                <h1 id="intake-title">New pair</h1>
+                <ol class="steps" id="steps" aria-label="Steps">
+                  <li data-step="1"><b><span>1</span><svg class="icon"><use href="#i-check"/></svg></b><em>Report and names</em></li>
+                  <li data-step="2"><b><span>2</span><svg class="icon"><use href="#i-check"/></svg></b><em>Check values</em></li>
+                  <li data-step="3"><b><span>3</span><svg class="icon"><use href="#i-check"/></svg></b><em>Register</em></li>
+                </ol>
+              </div>
               <div class="head-actions">
                 <button class="btn" type="button" id="load-sample"><svg class="icon"><use href="#i-inbox"/></svg>Today's report</button>
                 <button class="btn primary" type="button" id="upload-btn"><svg class="icon"><use href="#i-upload"/></svg>Upload report</button>
@@ -261,21 +269,25 @@
           <!-- Privacy -->
           <section class="view" id="view-privacy" data-view="privacy" aria-labelledby="privacy-title" hidden>
             <div class="view-head">
-              <h1 id="privacy-title">Privacy</h1>
+              <h1 id="privacy-title">Where each piece lives</h1>
+              <span class="mark holds"><svg><use href="#s-lock"/></svg>Names never reach a model</span>
             </div>
             <div class="privacy-grid">
+              <ol class="zones" aria-label="Where data lives">
+                <li class="zone"><span class="z-icon"><svg class="icon"><use href="#i-file"/></svg></span><strong>This page</strong><span>Names, relation and the full report</span></li>
+                <li class="zone"><span class="z-icon"><svg class="icon"><use href="#i-lock"/></svg></span><strong>This hospital's server</strong><span>Names, HLA typing and antibodies</span></li>
+                <li class="zone model"><span class="z-icon"><svg class="icon"><use href="#i-eye"/></svg></span><strong>Your AI model</strong><span>Report text with the names removed</span></li>
+                <li class="zone"><span class="z-icon"><svg class="icon"><use href="#i-link"/></svg></span><strong>Other hospitals</strong><span>A pair token and a yes or no</span></li>
+              </ol>
               <article class="card seen-card">
-                <header class="card-head"><h2>Last text the assistant read</h2><span class="mark holds" id="seen-mark"><svg><use href="#s-lock"/></svg>Names removed</span></header>
-                <pre class="seen" id="seen">Nothing read yet.</pre>
-              </article>
-              <article class="card">
-                <header class="card-head"><h2>Where each piece lives</h2></header>
-                <ul class="where">
-                  <li><svg class="icon"><use href="#i-lock"/></svg><div><strong>Names and relation</strong><span>This page and this hospital's server</span></div></li>
-                  <li><svg class="icon"><use href="#i-file"/></svg><div><strong>Report text, names removed</strong><span>The model you chose, when the assistant reads it</span></div></li>
-                  <li><svg class="icon"><use href="#i-dna"/></svg><div><strong>HLA typing and antibodies</strong><span>This hospital's server</span></div></li>
-                  <li><svg class="icon"><use href="#i-link"/></svg><div><strong>Other hospitals</strong><span>A pair token and a yes or no from a private check</span></div></li>
-                </ul>
+                <header class="card-head"><h2>Exactly what the model last read</h2><span class="mark holds" id="seen-mark"><svg><use href="#s-lock"/></svg>Names removed</span></header>
+                <pre class="seen" id="seen"></pre>
+                <div class="seen-empty">
+                  <span class="z-icon"><svg class="icon"><use href="#i-eye"/></svg></span>
+                  <p class="drop-title">Nothing read yet</p>
+                  <p class="drop-sub">When the assistant reads a report, the exact text it received appears here.</p>
+                  <a class="btn sm" href="#intake">Go to New pair</a>
+                </div>
               </article>
             </div>
           </section>
@@ -284,15 +296,18 @@
 
       <aside class="dock" id="assistant" aria-labelledby="assistant-heading">
         <div class="dock-head">
-          <h2 id="assistant-heading">Assistant</h2>
-          <button class="dock-chip" id="assistant-status" type="button" aria-live="polite">Connecting</button>
+          <h2 id="assistant-heading">Assistant<span class="dock-dot" id="assistant-status" role="status" data-tip="Connecting">Connecting</span></h2>
+          <div class="dock-tools">
+            <button class="dock-tool" type="button" id="dock-newchat" data-tip="New chat" aria-label="New chat"><svg class="icon"><use href="#i-reset"/></svg></button>
+            <button class="dock-tool" type="button" id="dock-settings" data-tip="AI model settings" aria-label="AI model settings" aria-expanded="false"><svg class="icon"><use href="#i-gear"/></svg></button>
+          </div>
         </div>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
           <div class="dock-agents" data-ns-slot="agents"></div>
           <div class="dock-chat" data-ns-slot="chat"></div>
           <details class="assistant-settings">
-            <summary><svg class="icon"><use href="#i-key"/></svg><span class="s-closed">AI model settings</span><span class="s-open">Back to the chat</span></summary>
+            <summary><svg class="icon"><use href="#i-back"/></svg><span>Back to the chat</span></summary>
             <div data-ns-slot="settings"></div>
           </details>
         </div>
@@ -329,6 +344,10 @@
       <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
       <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
       <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-tour" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
       <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
       <symbol id="i-dna" viewBox="0 0 24 24"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12M9 6h6M9 18h6"/></symbol>

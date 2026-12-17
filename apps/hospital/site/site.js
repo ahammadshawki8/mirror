@@ -15,7 +15,7 @@ const DIALOGS = {
 
 export class AssistantMount {
   static GREETING =
-    "I read lab reports with the names already removed, fill the check form for you, and register the pair once you confirm. Paste a report and the two names, or press Load today's report, then ask me to read it.";
+    "I read lab reports with the names removed, fill in the check, and register the pair once you confirm. Load a report on New pair, then ask me to read it.";
 
   static async start() {
     const status = document.querySelector("#assistant-status");
@@ -32,23 +32,69 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
-      const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
-      status.textContent = needsKey ? "Needs a model key" : "Ready";
-      status.className = `dock-chip ${needsKey ? "key" : "ready"}`;
-      const settings = document.querySelector(".assistant-settings");
-      document.querySelector("#assistant")?.classList.toggle("needs-key", needsKey);
-      if (settings) settings.open = false; // the chat stays in view; the coral bar under it opens the key setup
-      status.onclick = () => { if (settings) settings.open = !settings.open; };
-      if (!needsKey) {
-        const first = document.querySelector("#ns-msgs .ns-msg.bot");
-        if (first) first.textContent = AssistantMount.GREETING;
-      }
+      AssistantMount.wireDock(booted.engine);
       return booted.engine;
     } catch (error) {
       status.textContent = "Offline";
+      status.className = "dock-dot off";
+      status.dataset.tip = "The assistant could not start";
       console.error("Assistant startup failed", error);
       return null;
     }
+  }
+
+  static needsKey(engine = AssistantMount.engine) {
+    return !!engine && !engine.mockLLM && !engine.publisherFundedLLM && (!engine.byokKey || engine.byokKey === "demo");
+  }
+
+  /** Header dot, settings gear and new-chat button; key notices arrive as chat messages, not banners. */
+  static wireDock(engine) {
+    const status = document.querySelector("#assistant-status");
+    const settings = document.querySelector(".assistant-settings");
+    const gear = document.querySelector("#dock-settings");
+    const msgs = document.querySelector("#ns-msgs");
+    const refresh = () => {
+      const needs = AssistantMount.needsKey(engine);
+      status.textContent = needs ? "Needs a model key" : "Ready";
+      status.className = `dock-dot ${needs ? "key" : "ready"}`;
+      status.dataset.tip = needs ? "Connect an AI model in settings to start" : "Connected to your AI model";
+      return needs;
+    };
+    const setOpen = (open) => {
+      settings.open = open;
+      gear.setAttribute("aria-expanded", String(open));
+      if (!open) { refresh(); document.querySelector("#ns-input")?.focus(); }
+    };
+    settings.open = false; // the runtime opens it when no key is set; the chat stays in view instead
+    settings.addEventListener("toggle", () => { gear.setAttribute("aria-expanded", String(settings.open)); if (!settings.open) refresh(); });
+    gear.addEventListener("click", () => setOpen(!settings.open));
+    document.querySelector("#dock-newchat").addEventListener("click", () => {
+      const own = document.querySelector("#ns-newchat");
+      if (own && !own.disabled) own.click();
+    });
+
+    const notice = () => {
+      const card = document.createElement("div");
+      card.className = "ns-msg bot dock-notice";
+      card.innerHTML = `<p>Connect an AI model first. Your key stays in this browser.</p><button type="button" class="btn sm primary">Open settings</button>`;
+      card.querySelector("button").addEventListener("click", () => setOpen(true));
+      return card;
+    };
+    const first = msgs?.querySelector(".ns-msg.bot");
+    if (first) first.textContent = AssistantMount.GREETING;
+    if (refresh() && msgs) msgs.append(notice());
+
+    // asking before a model is connected gets the same notice, in the conversation
+    const block = (e) => {
+      if (!refresh()) return;
+      if (e.type === "keydown" && e.key !== "Enter") return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      msgs?.append(notice());
+      msgs?.lastElementChild?.scrollIntoView({ block: "end", behavior: "smooth" });
+    };
+    document.querySelector("#ns-send")?.addEventListener("click", block, true);
+    document.querySelector("#ns-input")?.addEventListener("keydown", block, true);
   }
 
   /** Confirms this page's irreversible actions with its own dialog; anything else gets the runtime's. */
