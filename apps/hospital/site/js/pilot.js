@@ -101,10 +101,11 @@ class Pilot {
     return { x: innerWidth - 90, y: innerHeight - 110 };
   }
 
-  async launch() {
+  /** Brings Kip out, from his place in the panel or from a given point (the centre of where he is drawn). */
+  async launch(from) {
     this.mount();
     if (this.out) return;
-    const h = this.home();
+    const h = from ? { x: from.x - OFFSET.x - 23, y: from.y - OFFSET.y - 23 } : this.home();
     this.cursor = { ...h };
     this.body = { x: h.x + OFFSET.x, y: h.y + OFFSET.y, vx: 0, vy: 0 };
     $("#dock-kip")?.classList.add("away");

@@ -578,13 +578,19 @@ html.intro-out .app { animation: app-in 900ms 150ms var(--ease) backwards; }
 .tour-dots i.past { background: var(--teal); }
 .tour-dots i.now { width: 16px; background: var(--coral); }
 .tour-btns { display: flex; gap: 6px; }
-.tour-offer { position: fixed; left: 50%; bottom: 22px; z-index: 70; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-2); transform: translateX(-50%); animation: offer-in 520ms var(--spring) backwards; }
-.tour-offer.leaving { animation: offer-out 260ms var(--ease) forwards; }
-@keyframes offer-in { from { opacity: 0; transform: translate(-50%, 16px); } }
-@keyframes offer-out { to { opacity: 0; transform: translate(-50%, 12px); } }
-.tour-offer strong { font-size: var(--t-14); }
-.tour-offer p { margin: 0; font-size: var(--t-13); color: var(--ink-2); }
-.tour-offer .z-icon { color: var(--coral); background: var(--accent-wash); }
+.welcome { position: fixed; inset: 0; z-index: 88; display: grid; place-items: center; padding: 20px; background: rgba(13, 34, 54, 0.55); backdrop-filter: blur(3px); opacity: 0; transition: opacity 320ms var(--ease); }
+.welcome.on { opacity: 1; }
+.welcome.leaving { opacity: 0; }
+.welcome-card { position: relative; width: min(420px, 100%); display: grid; justify-items: center; gap: 8px; padding: 34px 30px 26px; text-align: center; background: var(--surface); border-radius: 22px; box-shadow: var(--shadow-2), 0 0 0 1px rgba(255, 255, 255, 0.6); transform: translateY(14px) scale(0.96); transition: transform 520ms var(--spring); }
+.welcome.on .welcome-card { transform: none; }
+.welcome.leaving .welcome-card { transform: scale(0.94); }
+.welcome-x { position: absolute; top: 12px; right: 12px; }
+.welcome-kip { margin-bottom: 6px; }
+.welcome-card h2 { font-size: var(--t-22); letter-spacing: -0.01em; }
+.welcome-card p { font-size: var(--t-15); color: var(--ink-2); line-height: 1.5; max-width: 32ch; }
+.welcome-btns { display: flex; gap: 8px; margin-top: 14px; }
+.tour-btn.tour-glow { color: var(--ink); background: var(--accent-wash); box-shadow: 0 0 0 0 rgba(238, 123, 91, 0.6); animation: tour-glow 1.2s var(--ease) 2; }
+@keyframes tour-glow { 0% { box-shadow: 0 0 0 0 rgba(238, 123, 91, 0.6); } 100% { box-shadow: 0 0 0 12px rgba(238, 123, 91, 0); } }
 
 
 .dock-head h2 { gap: 8px; }

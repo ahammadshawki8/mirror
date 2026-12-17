@@ -1,5 +1,7 @@
 // The guided demo, led by Kip: a spotlight walks the desk in order, one idea per step.
 import { createKip } from "./kip.js";
+import { pilot } from "./pilot.js";
+import { toast } from "./ui.js";
 
 // Arrow keys or Enter move on, Escape ends. Steps can navigate and prepare the page.
 
@@ -9,7 +11,7 @@ let state = null;
 
 export function startTour() {
   if (state) return;
-  document.querySelector(".tour-offer")?.remove();
+  document.querySelector(".welcome")?.remove();
   const root = document.createElement("div");
   root.className = "tour";
   root.innerHTML = `
@@ -122,24 +124,65 @@ function place() {
   state.kip.look(dx / d, dy / d);
 }
 
-/** A quiet offer on a first visit; never starts by itself. */
+/**
+ * The welcome on a first visit: Kip in a spotlight at the centre of the page. "Show me"
+ * starts the tour; "Not now" sends Kip flying to the Guided tour button, so the visitor
+ * knows where to find it later. Never starts the tour by itself.
+ */
 export function offerTour() {
   try { if (localStorage.getItem("mirror.tour")) return; } catch { return; }
-  const card = document.createElement("div");
-  card.className = "tour-offer";
-  card.setAttribute("role", "dialog");
-  card.setAttribute("aria-label", "Guided tour");
-  card.innerHTML = `<span class="offer-kip"></span><div><strong></strong><p></p></div><button class="btn sm primary" type="button" data-o="start">Show me</button><button class="btn sm ghost" type="button" data-o="no">Not now</button>`;
-  card.querySelector(".offer-kip").append(createKip({ size: 52, mood: "wave" }));
-  card.querySelector("strong").textContent = OFFER.title;
-  card.querySelector("p").textContent = OFFER.text;
+  const veil = document.createElement("div");
+  veil.className = "welcome";
+  veil.innerHTML = `
+    <div class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <button class="tour-x welcome-x" type="button" aria-label="Not now"><svg class="icon"><use href="#i-x"/></svg></button>
+      <span class="welcome-kip"></span>
+      <h2 id="welcome-title"></h2>
+      <p></p>
+      <div class="welcome-btns"><button class="btn ghost" type="button" data-o="no">Not now</button><button class="btn primary" type="button" data-o="start">Show me</button></div>
+    </div>`;
+  const kip = createKip({ size: 84, mood: "wave" });
+  veil.querySelector(".welcome-kip").append(kip);
+  veil.querySelector("h2").textContent = OFFER.title;
+  veil.querySelector("p").textContent = OFFER.text;
+  const keys = (e) => { if (e.key === "Escape") { e.preventDefault(); close(false); } };
+  let closed = false;
   const close = (start) => {
+    if (closed) return;
+    closed = true;
+    removeEventListener("keydown", keys, true);
     try { localStorage.setItem("mirror.tour", "offered"); } catch {}
-    card.classList.add("leaving");
-    setTimeout(() => card.remove(), 260);
+    const r = kip.getBoundingClientRect();
+    veil.classList.add("leaving");
+    setTimeout(() => veil.remove(), 320);
     if (start) startTour();
+    else pointToTour({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
   };
-  card.querySelector('[data-o="start"]').addEventListener("click", () => close(true));
-  card.querySelector('[data-o="no"]').addEventListener("click", () => close(false));
-  document.body.append(card);
+  veil.querySelector('[data-o="start"]').addEventListener("click", () => close(true));
+  veil.querySelector('[data-o="no"]').addEventListener("click", () => close(false));
+  veil.querySelector(".welcome-x").addEventListener("click", () => close(false));
+  veil.addEventListener("click", (e) => { if (e.target === veil) close(false); });
+  addEventListener("keydown", keys, true);
+  document.body.append(veil);
+  requestAnimationFrame(() => veil.classList.add("on"));
+  veil.querySelector('[data-o="start"]').focus({ preventScroll: true });
+}
+
+/** Kip flies from the welcome card to the Guided tour button and says where the tour lives. */
+function pointToTour(from) {
+  const btn = document.querySelector("#start-tour");
+  const visible = btn && btn.offsetParent !== null && btn.getBoundingClientRect().width > 0;
+  if (!visible || !pilot.live) {
+    toast("You can take the guided tour any time from the top bar");
+    return;
+  }
+  pilot.run(async (p) => {
+    await p.launch(from);
+    p.kip.setMood("point");
+    await p.to(btn, { ms: 900 });
+    btn.classList.add("tour-glow");
+    p.say("The tour is here whenever you want it", "happy");
+    await new Promise((r) => setTimeout(r, 2600));
+    btn.classList.remove("tour-glow");
+  });
 }
