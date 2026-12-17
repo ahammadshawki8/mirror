@@ -1,8 +1,10 @@
 // The hospital desk's operations, offered to the intake assistant.
 // agent-manifest.json loads this module through "actions.module"; each name in
 // "actions.agentTools" becomes a model tool called website_<name>.
-// Every action calls the same page method as the page's own buttons.
+// Every action calls the same page method as the page's own buttons, and Kip acts it
+// out on screen first (js/pilot.js) so the coordinator sees each step happen.
 import { App } from "./app.js";
+import { glanceDesk, readReportMoves, fillMoves, verdictMoves, doneMoves } from "./js/pilot.js";
 
 const typingSchema = (description) => ({
   type: "array",
@@ -19,7 +21,10 @@ class SiteActions {
         "Read this hospital's desk: the pairs waiting (opaque tokens, blood groups, how many unacceptable antigens, why the donor cannot give directly, status), today's date, the pool version, and whether names and a report are entered for intake. Never contains names. Changes nothing. Call it before answering about the pool and before registering.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
-      execute: () => App.page.modelState(),
+      execute: async () => {
+        await glanceDesk();
+        return App.page.modelState();
+      },
     });
 
     actions.register({
@@ -28,7 +33,10 @@ class SiteActions {
         "Read the lab report the coordinator pasted, with every name replaced by [RECIPIENT] or [DONOR] by the page. Returns ok false with a reason when no report or no names are entered yet. Changes nothing in the pool.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
-      execute: () => App.page.readReport(),
+      execute: async () => {
+        await readReportMoves();
+        return App.page.readReport();
+      },
     });
 
     actions.register({
@@ -65,7 +73,12 @@ class SiteActions {
           },
         },
       },
-      execute: (args) => App.page.fillDraft(args),
+      execute: async (args) => {
+        await fillMoves(args);
+        const out = App.page.fillDraft(args);
+        verdictMoves(out.ok, out.problems?.length || 0);
+        return out;
+      },
     });
 
     actions.register({
@@ -81,7 +94,11 @@ class SiteActions {
           expectedVersion: { type: "integer", minimum: 0, maximum: 1000000, description: "poolVersion from the latest read_desk or fill_pair_check result." },
         },
       },
-      execute: (args) => App.page.register(args.expectedVersion),
+      execute: async (args) => {
+        const out = await App.page.register(args.expectedVersion);
+        if (out.ok) doneMoves(`Registered as ${out.token}`);
+        return out;
+      },
     });
   }
 }

@@ -4,6 +4,7 @@
 import { App } from "./app.js";
 import { initVoice } from "./js/voice.js";
 import { createKip, kipDataUrl } from "./js/kip.js";
+import { registerMoves } from "./js/pilot.js";
 
 const DIALOGS = {
   register_pair: {
@@ -130,6 +131,7 @@ export class AssistantMount {
     if (!own) return AssistantMount.defaultReview(items);
     const content = dialogContent(items[0]);
     if (content.refusal) throw new Error(content.refusal);
+    await registerMoves();
     const ok = await openDialog(content);
     keepFocusInChat();
     return ok;

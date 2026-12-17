@@ -252,6 +252,8 @@
 .mini input { width: 100%; min-width: 0; height: 20px; border: 0; padding: 0; outline: none; background: transparent; font: inherit; font-size: var(--t-15); font-weight: 600; color: var(--ink); -moz-appearance: textfield; }
 .mini input:focus, .mini input:focus-visible { outline: none; border: 0; box-shadow: none; }
 .mini input::-webkit-inner-spin-button, .mini input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chips:empty { display: none; }
 .values .chips { flex-wrap: nowrap; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
 .values .chips .chip { flex: none; }
 .problem { font-size: var(--t-13); color: var(--breaks); line-height: 1.4; }
@@ -618,3 +620,22 @@ html.intro-out .app { animation: app-in 900ms 150ms var(--ease) backwards; }
 #agent-app .ns-msg.bot.dock-notice { margin-left: 40px; padding-left: 12px; }
 #agent-app .ns-msg.bot.dock-notice::before { left: -40px; top: 0; }
 .offer-kip { display: inline-flex; }
+
+/* ---------- Kip at work: the floating pilot ---------- */
+.pilot { position: fixed; inset: 0; z-index: 85; pointer-events: none; opacity: 0; transition: opacity 260ms var(--ease); }
+.pilot.on { opacity: 1; }
+.pilot-body { position: absolute; left: 0; top: 0; will-change: transform; filter: drop-shadow(0 10px 14px rgba(13, 34, 54, 0.18)); }
+.pilot.on .pilot-body .kip { animation: pilot-pop 520ms var(--spring) backwards; }
+@keyframes pilot-pop { from { transform: scale(0.4); opacity: 0; } }
+.pilot-cursor { position: absolute; left: -4px; top: -2.5px; width: 22px; height: 22px; will-change: transform; overflow: visible; filter: drop-shadow(0 2px 4px rgba(26, 122, 109, 0.45)); }
+.pilot-cursor path { stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; transform-origin: 4px 2.5px; transition: transform 140ms var(--ease); }
+.pilot.pressing .pilot-cursor path { animation: pilot-press 300ms var(--ease); }
+@keyframes pilot-press { 40% { transform: scale(0.78); } }
+.pilot-ring { position: absolute; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--teal); opacity: 0; animation: pilot-ring 520ms var(--ease); }
+@keyframes pilot-ring { 0% { opacity: 0.9; scale: 0.3; } 100% { opacity: 0; scale: 1.6; } }
+.pilot-say { position: absolute; left: 0; top: 0; will-change: translate; max-width: 220px; padding: 6px 11px; border-radius: 12px 12px 12px 4px; background: var(--navy); color: #fff; font-size: var(--t-13); font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-2); opacity: 0; transform: translateY(4px) scale(0.9); transform-origin: left bottom; transition: opacity 200ms var(--ease), transform 300ms var(--spring); }
+.pilot-say.on { opacity: 1; transform: none; }
+.pilot-target { border-color: var(--coral) !important; box-shadow: 0 0 0 3px var(--accent-wash) !important; transition: border-color 200ms, box-shadow 200ms; }
+.dock-kip { transition: opacity 260ms var(--ease), transform 360ms var(--spring); }
+.dock-kip.away { opacity: 0; transform: scale(0.5); }
+dialog [tabindex="-1"]:focus, dialog [tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
