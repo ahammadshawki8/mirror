@@ -165,7 +165,7 @@ const wrangler = {
   main: "../apps/hospital/src/worker.mjs",
   compatibility_date: "2026-12-01",
   assets: { directory: `./hospital-${id}`, binding: "ASSETS", run_worker_first: ["/api/*"] },
-  d1_databases: [{ binding: "DB", database_name: cfg.worker, database_id: cfg.d1 }],
+  d1_databases: [{ binding: "DB", database_name: cfg.d1name || cfg.worker, database_id: cfg.d1 }],
   vars: { HOSPITAL: JSON.stringify({ id: cfg.id, code: cfg.code, name: cfg.name, city: cfg.city, region: cfg.region, seed: cfg.seed }) },
   observability: { enabled: true },
 };
