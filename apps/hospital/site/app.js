@@ -6,6 +6,7 @@ import { redact } from "./js/mirror-hla/redact.mjs";
 import { buildMirror, describe, dotField } from "./js/mirror-viz.js";
 import { buildRing } from "./js/pool-ring.js";
 import { startTour, offerTour } from "./js/tour.js";
+import { kipSay } from "./js/kip.js";
 import { readReportFile, makePdf, toCsv, download } from "./js/files.js";
 import { toast, countUp, initTooltips, initPalette } from "./js/ui.js";
 
@@ -251,7 +252,7 @@ class DeskPage {
     this.lastSeen = text;
     renderTagged($("#seen"), text);
     this.setDocView("assistant");
-    setStatus("waits", "s-half", "Assistant is reading");
+    setStatus("waits", "s-half", "Kip is reading");
     return { ok: true, report: text, note: "Names were replaced with [RECIPIENT], [DONOR] or [FAMILY NAME] on this page." };
   }
 
@@ -432,6 +433,7 @@ class DeskPage {
     clearIntake();
     go("pool");
     toast(`Registered as ${out.token}`);
+    kipSay("happy", 2600);
     return { ok: true, token: out.token, poolVersion: this.state.version, note: "Registered on this hospital's server. Only the token will ever leave it." };
   }
 
@@ -824,7 +826,7 @@ if (typeof window !== "undefined") {
     { group: "Pool", label: "Export the pool as CSV", icon: "i-table", run: run["export-csv"] },
     { group: "Pool", label: "Start the demo again", icon: "i-reset", run: () => page.resetDemo() },
     { group: "Help", label: "Take the guided tour", icon: "i-tour", run: () => startTour() },
-    { group: "Assistant", label: "Show or hide the assistant", icon: "i-panel", run: () => $("#toggle-dock").click() },
+    { group: "Kip", label: "Show or hide Kip", icon: "i-panel", run: () => $("#toggle-dock").click() },
     ...page.state.pairs.map((p) => ({ group: "Pairs", label: `${p.token}  ${p.recipientName} and ${p.donorName}`, icon: "i-pool", run: () => { page.selected = p.token; go("pool"); page.renderList(); page.renderDetail(); } })),
   ]);
   $("#open-palette").addEventListener("click", palette.open);

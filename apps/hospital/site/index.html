@@ -90,7 +90,7 @@
           <div class="topbar-right">
             <button class="btn sm ghost tour-btn" type="button" id="start-tour"><svg class="icon"><use href="#i-tour"/></svg>Guided tour</button>
             <button class="cmdk" type="button" id="open-palette"><svg class="icon"><use href="#i-search"/></svg><span>Search or jump to</span><kbd>Ctrl K</kbd></button>
-            <button class="btn sm ghost icon-only" type="button" id="toggle-dock" aria-controls="assistant" aria-expanded="true" title="Show or hide the assistant"><svg class="icon"><use href="#i-panel"/></svg></button>
+            <button class="btn sm ghost icon-only" type="button" id="toggle-dock" aria-controls="assistant" aria-expanded="true" title="Show or hide Kip"><svg class="icon"><use href="#i-panel"/></svg></button>
           </div>
         </header>
 
@@ -156,7 +156,7 @@
               <label class="name-field"><span>Recipient</span><input class="input" id="recipient-name" maxlength="80" autocomplete="off" placeholder="Full name"></label>
               <label class="name-field"><span>Donor</span><input class="input" id="donor-name" maxlength="80" autocomplete="off" placeholder="Full name"></label>
               <label class="name-field narrow"><span>Relation</span><input class="input" id="relation" maxlength="40" autocomplete="off" placeholder="sister"></label>
-              <span class="lock-pill" data-tip="Names never reach a model. They are replaced in the report before the assistant reads it."><svg class="icon"><use href="#i-lock"/></svg>Kept here</span>
+              <span class="lock-pill" data-tip="Names never reach a model. They are replaced in the report before Kip reads it."><svg class="icon"><use href="#i-lock"/></svg>Kept here</span>
             </div>
 
             <div class="intake-grid">
@@ -166,7 +166,7 @@
                   <div class="doc-tools">
                     <div class="seg" role="tablist" aria-label="Report view">
                       <button type="button" role="tab" aria-selected="true" data-docview="original">Original</button>
-                      <button type="button" role="tab" aria-selected="false" data-docview="assistant" data-tip="Exactly the text the model receives: names replaced on this page">Assistant's view</button>
+                      <button type="button" role="tab" aria-selected="false" data-docview="assistant" data-tip="Exactly the text the model receives: names replaced on this page">Kip's view</button>
                     </div>
                     <button class="btn sm ghost icon-only" type="button" id="clear-report" title="Clear the report"><svg class="icon"><use href="#i-x"/></svg></button>
                   </div>
@@ -285,7 +285,7 @@
                 <div class="seen-empty">
                   <span class="z-icon"><svg class="icon"><use href="#i-eye"/></svg></span>
                   <p class="drop-title">Nothing read yet</p>
-                  <p class="drop-sub">When the assistant reads a report, the exact text it received appears here.</p>
+                  <p class="drop-sub">When Kip reads a report, the exact text it received appears here.</p>
                   <a class="btn sm" href="#intake">Go to New pair</a>
                 </div>
               </article>
@@ -296,7 +296,7 @@
 
       <aside class="dock" id="assistant" aria-labelledby="assistant-heading">
         <div class="dock-head">
-          <h2 id="assistant-heading">Assistant<span class="dock-dot" id="assistant-status" role="status" data-tip="Connecting">Connecting</span></h2>
+          <h2 id="assistant-heading"><span class="dock-kip" id="dock-kip"></span>Kip<span class="dock-dot" id="assistant-status" role="status" data-tip="Connecting">Connecting</span></h2>
           <div class="dock-tools">
             <button class="dock-tool" type="button" id="dock-newchat" data-tip="New chat" aria-label="New chat"><svg class="icon"><use href="#i-reset"/></svg></button>
             <button class="dock-tool" type="button" id="dock-settings" data-tip="AI model settings" aria-label="AI model settings" aria-expanded="false"><svg class="icon"><use href="#i-gear"/></svg></button>

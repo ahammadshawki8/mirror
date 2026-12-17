@@ -523,7 +523,11 @@ html.intro-out .app { animation: app-in 900ms 150ms var(--ease) backwards; }
 @keyframes spot-pulse { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.04); } }
 .tour-card { position: fixed; width: 340px; padding: 16px 18px 14px; background: var(--surface); border-radius: var(--r-3); box-shadow: var(--shadow-2); transition: left 460ms var(--ease), top 460ms var(--ease), opacity 200ms var(--ease), transform 300ms var(--ease); }
 .tour-card.leaving { opacity: 0.4; transform: translateY(4px); }
-.tour-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.tour-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.tour-who { display: grid; line-height: 1.2; margin-right: auto; }
+.tour-who strong { font-size: var(--t-14); color: var(--teal); }
+.tour-spot.none { box-shadow: 0 0 0 200vmax rgba(13, 34, 54, 0.58); }
+.tour-spot.none::after { display: none; }
 .tour-count { font-size: var(--t-12); font-weight: 700; color: var(--coral); }
 .tour-x { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: var(--r-1); background: transparent; color: var(--ink-3); cursor: pointer; }
 .tour-x:hover { background: var(--subtle); color: var(--ink); }
@@ -543,3 +547,74 @@ html.intro-out .app { animation: app-in 900ms 150ms var(--ease) backwards; }
 .tour-offer strong { font-size: var(--t-14); }
 .tour-offer p { margin: 0; font-size: var(--t-13); color: var(--ink-2); }
 .tour-offer .z-icon { color: var(--coral); background: var(--accent-wash); }
+
+/* ---------- Kip, the assistant ---------- */
+.kip { --lx: 0px; --ly: 0px; display: inline-block; width: var(--kip); height: var(--kip); flex: none; line-height: 0; }
+.kip-svg { width: 100%; height: 100%; overflow: visible; }
+.kip .k-shadow { fill: var(--navy); opacity: 0.12; }
+.kip .k-shine { fill: #fff; opacity: 0.22; }
+.kip .k-bob { transform-box: fill-box; transform-origin: 50% 100%; animation: kip-breathe 3.6s ease-in-out infinite; }
+@keyframes kip-breathe { 50% { transform: translateY(-1px) scale(1.015, 0.985); } }
+.kip .k-face { transform: translate(var(--lx), var(--ly)); transition: transform 380ms var(--spring); }
+.kip .k-open { fill: #fff; transform-box: fill-box; transform-origin: center; animation: kip-blink 5.2s infinite; transition: transform 260ms var(--spring); }
+.kip .k-eye.r .k-open { animation-delay: 40ms; }
+@keyframes kip-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(0.1); } }
+.kip .k-happy, .kip .k-shut { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; opacity: 0; transition: opacity 160ms; }
+.kip .k-brow { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; opacity: 0; transition: opacity 160ms; }
+.kip .k-cheek { fill: var(--coral); opacity: 0.75; }
+.kip .k-mouth { opacity: 0; transition: opacity 160ms; }
+.kip .k-mouth.smile, .kip .k-mouth.flat { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.kip .k-mouth.grin { fill: #fff; }
+.kip .k-mouth.oh { fill: #fff; }
+.kip .k-think, .kip .k-waves, .kip .k-spark, .kip .k-z { opacity: 0; transition: opacity 200ms; }
+.kip .k-think circle { fill: var(--teal); }
+.kip .k-waves path, .kip .k-spark path { fill: none; stroke: var(--coral); stroke-width: 2; stroke-linecap: round; }
+.kip .k-z { font: 700 11px var(--font); fill: var(--ink-3); }
+
+/* idle and point: open eyes, small smile */
+.kip:is([data-mood="idle"], [data-mood="point"]) .k-mouth.smile { opacity: 1; }
+/* happy and wave: arched eyes, open grin */
+.kip:is([data-mood="happy"], [data-mood="wave"]) .k-open { opacity: 0; }
+.kip:is([data-mood="happy"], [data-mood="wave"]) .k-happy { opacity: 1; }
+.kip:is([data-mood="happy"], [data-mood="wave"]) .k-mouth.grin { opacity: 1; }
+.kip[data-mood="happy"] .k-bob { animation: kip-hop 900ms var(--spring) 2; }
+.kip[data-mood="happy"] .k-spark { opacity: 1; animation: kip-twinkle 900ms ease-in-out infinite; }
+@keyframes kip-hop { 30% { transform: translateY(-4px) scale(0.97, 1.04); } 60% { transform: translateY(0) scale(1.04, 0.96); } }
+@keyframes kip-twinkle { 50% { opacity: 0.3; } }
+.kip[data-mood="wave"] .k-bob { animation: kip-wave 1.2s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes kip-wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(7deg); } }
+/* thinking: eyes up and aside, flat mouth, thought dots */
+.kip[data-mood="thinking"] .k-face { transform: translate(2px, -2px); }
+.kip[data-mood="thinking"] .k-mouth.flat { opacity: 1; }
+.kip[data-mood="thinking"] .k-think { opacity: 1; }
+.kip[data-mood="thinking"] .k-think circle { animation: kip-dots 1.2s ease-in-out infinite; }
+.kip[data-mood="thinking"] .k-think circle:nth-child(2) { animation-delay: 0.2s; } .kip[data-mood="thinking"] .k-think circle:nth-child(3) { animation-delay: 0.4s; }
+@keyframes kip-dots { 50% { opacity: 0.25; } }
+/* listening: wide eyes, small round mouth, sound waves */
+.kip[data-mood="listening"] .k-open { transform: scale(1.15); animation: none; }
+.kip[data-mood="listening"] .k-mouth.oh { opacity: 1; }
+.kip[data-mood="listening"] .k-waves { opacity: 1; }
+.kip[data-mood="listening"] .k-waves path { animation: kip-dots 1s ease-in-out infinite; }
+.kip[data-mood="listening"] .k-waves path + path { animation-delay: 0.25s; }
+/* concerned: slanted brows, flat mouth, a slight tilt */
+.kip[data-mood="concerned"] .k-brow { opacity: 1; }
+.kip[data-mood="concerned"] .k-mouth.flat { opacity: 1; }
+.kip[data-mood="concerned"] .k-bob { animation: none; transform: rotate(-5deg); transition: transform 400ms var(--spring); }
+/* surprised: tall eyes, round mouth */
+.kip[data-mood="surprised"] .k-open { transform: scale(1.2, 1.25); animation: none; }
+.kip[data-mood="surprised"] .k-mouth.oh { opacity: 1; }
+.kip[data-mood="surprised"] .k-bob { animation: kip-hop 600ms var(--spring) 1; }
+/* sleep: closed eyes, z */
+.kip[data-mood="sleep"] .k-open { opacity: 0; }
+.kip[data-mood="sleep"] .k-shut { opacity: 1; }
+.kip[data-mood="sleep"] .k-mouth.flat { opacity: 1; }
+.kip[data-mood="sleep"] .k-z { opacity: 1; animation: kip-dots 2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .kip *, .kip .k-bob { animation: none !important; } }
+
+.dock-head h2 { gap: 8px; }
+.dock-kip { display: inline-flex; margin-right: 2px; }
+#agent-app .ns-msg.bot { position: relative; padding-left: 34px; min-height: 26px; }
+#agent-app .ns-msg.bot::before { content: ""; position: absolute; left: 0; top: 0; width: 24px; height: 24px; background: var(--kip-img) center / contain no-repeat; }
+#agent-app .ns-msg.bot.dock-notice { margin-left: 34px; padding-left: 12px; }
+#agent-app .ns-msg.bot.dock-notice::before { left: -34px; top: 0; }
+.offer-kip { display: inline-flex; }

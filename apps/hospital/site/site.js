@@ -3,6 +3,7 @@
 // skill's template (Apache-2.0); see runtime/LICENSE.txt.
 import { App } from "./app.js";
 import { initVoice } from "./js/voice.js";
+import { createKip, kipDataUrl } from "./js/kip.js";
 
 const DIALOGS = {
   register_pair: {
@@ -15,10 +16,14 @@ const DIALOGS = {
 
 export class AssistantMount {
   static GREETING =
-    "I read lab reports with the names removed, fill in the check, and register the pair once you confirm. Load a report on New pair, then ask me to read it.";
+    "Hi, I'm Kip. I read lab reports with the names removed, fill in the check, and register the pair once you confirm. Load a report on New pair, then ask me to read it.";
 
   static async start() {
     const status = document.querySelector("#assistant-status");
+    const kip = createKip({ size: 30, mood: "idle" });
+    AssistantMount.kip = kip;
+    document.querySelector("#dock-kip")?.replaceChildren(kip);
+    document.querySelector("#agent-app")?.style.setProperty("--kip-img", `url("${kipDataUrl()}")`);
     const siteBase = new URL("./", import.meta.url).href;
     try {
       const { boot } = await import("./runtime/index.js");
@@ -37,7 +42,8 @@ export class AssistantMount {
     } catch (error) {
       status.textContent = "Offline";
       status.className = "dock-dot off";
-      status.dataset.tip = "The assistant could not start";
+      status.dataset.tip = "Kip could not start";
+      AssistantMount.kip?.setMood("sleep");
       console.error("Assistant startup failed", error);
       return null;
     }
@@ -58,6 +64,7 @@ export class AssistantMount {
       status.textContent = needs ? "Needs a model key" : "Ready";
       status.className = `dock-dot ${needs ? "key" : "ready"}`;
       status.dataset.tip = needs ? "Connect an AI model in settings to start" : "Connected to your AI model";
+      AssistantMount.kip?.setMood(needs ? "concerned" : "idle");
       return needs;
     };
     const setOpen = (open) => {
@@ -82,7 +89,18 @@ export class AssistantMount {
     };
     const first = msgs?.querySelector(".ns-msg.bot");
     if (first) first.textContent = AssistantMount.GREETING;
-    if (refresh() && msgs) msgs.append(notice());
+    AssistantMount.kip?.setMood("wave", 2200);
+    setTimeout(() => { if (refresh() && msgs) msgs.append(notice()); }, 1600);
+    const kip = AssistantMount.kip;
+    const bar = document.querySelector("#agent-app .ns-inputbar");
+    if (bar && kip) {
+      new MutationObserver(() => {
+        if (bar.classList.contains("listening")) kip.setMood("listening", 60000);
+        else if (bar.dataset.turnActive === "true") kip.setMood("thinking", 120000);
+        else if (["listening", "thinking"].includes(kip.dataset.mood)) { kip.settle(); refresh(); }
+      }).observe(bar, { attributes: true, attributeFilter: ["class", "data-turn-active"] });
+    }
+    window.addEventListener("kip", (e) => kip?.setMood(e.detail.mood, e.detail.ms));
 
     // asking before a model is connected gets the same notice, in the conversation
     const block = (e) => {
@@ -91,6 +109,7 @@ export class AssistantMount {
       e.preventDefault();
       e.stopImmediatePropagation();
       msgs?.append(notice());
+      AssistantMount.kip?.setMood("concerned", 2400);
       msgs?.lastElementChild?.scrollIntoView({ block: "end", behavior: "smooth" });
     };
     document.querySelector("#ns-send")?.addEventListener("click", block, true);

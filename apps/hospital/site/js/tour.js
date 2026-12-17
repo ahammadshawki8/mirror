@@ -1,4 +1,6 @@
-// The guided demo: a spotlight walks the desk in order, one idea per step.
+// The guided demo, led by Kip: a spotlight walks the desk in order, one idea per step.
+import { createKip } from "./kip.js";
+
 // Arrow keys or Enter move on, Escape ends. Steps can navigate and prepare the page.
 
 const $ = (s) => document.querySelector(s);
@@ -17,22 +19,23 @@ const dockOpen = async () => {
 };
 
 const STEPS = [
-  { at: ".hero", title: "Your hospital's pool", text: "Each mark is a recipient beside the relative who wants to donate, but cannot give to them. Teal arcs show where one pair's donor could help another pair.", go: () => view("overview") },
-  { at: ".why-card", title: "Why they are stuck", text: "Either the blood groups do not fit, or the recipient has antibodies against the donor. A swap between pairs gets around both." },
-  { at: '.nav-item[data-view="intake"]', title: "Register a new pair", text: "New pair is where a coordinator brings in a pair. We'll go there now.", pad: 4 },
-  { at: "#steps", title: "Three steps, in order", text: "Report and names, then check the values, then register. The current step is highlighted as you go.", go: () => view("intake") },
+  { at: null, mood: "wave", title: "Hi, I'm Kip", text: "I help this hospital register kidney donor pairs for exchange. Let me show you around. It takes about two minutes.", go: () => view("overview") },
+  { at: ".hero", mood: "point", title: "Your hospital's pool", text: "Each mark is a recipient beside the relative who wants to donate, but cannot give to them. Teal arcs show where one pair's donor could help another pair.", go: () => view("overview") },
+  { at: ".why-card", mood: "concerned", title: "Why they are stuck", text: "Either the blood groups do not fit, or the recipient has antibodies against the donor. A swap between pairs gets around both." },
+  { at: '.nav-item[data-view="intake"]', mood: "point", title: "Register a new pair", text: "New pair is where a coordinator brings in a pair. Let's go there.", pad: 4 },
+  { at: "#steps", mood: "idle", title: "Three steps, in order", text: "Report and names, then check the values, then register. The current step lights up as you go.", go: () => view("intake") },
   {
-    at: "#drop-zone", title: "Step 1: add the report", text: "Drop a PDF or text report from any lab, or load today's sample. We loaded one for you.",
+    at: "#drop-zone", mood: "happy", title: "Step 1: add the report", text: "Drop a PDF or text report from any lab, or load today's sample. I loaded one for you.",
     go: async () => { await view("intake"); if (!$("#report").value.trim()) { $("#load-sample").click(); await wait(900); } },
   },
-  { at: ".names", title: "Names stay here", text: "The names live on this page and this hospital's server. They are replaced before any model reads the report." },
-  { at: "#drop-zone .seg", title: "See what the model sees", text: "Assistant's view shows the report exactly as the model will receive it, with the names removed.", pad: 6 },
-  { at: "#assistant", title: "Step 2: let the assistant read it", text: "Connect your AI model with the gear, then ask: \"Read the report and check the pair.\" You can also speak with the microphone.", go: dockOpen },
-  { at: ".values-card", title: "Or type the values yourself", text: "Every value is checked in plain code, never by the model. Problems show beside the field." },
-  { at: ".mirror-card", title: "The Mirror", text: "Blood groups at the top. Below, the recipient's antibodies face the donor's antigens; a red thread marks each one that would cause rejection." },
-  { at: ".verdict-bar", title: "Step 3: register", text: "When every value checks out, Register lights up. You confirm before anything is saved." },
-  { at: ".pool-grid", title: "Every pair, in one place", text: "Search and filter the pool, open a pair to see its Mirror, download a summary PDF, or withdraw it.", go: () => view("pool") },
-  { at: ".zones", title: "What leaves the hospital", text: "Only a pair token and a yes or no from a private check. That's the whole tour: start with New pair.", go: () => view("privacy") },
+  { at: ".names", mood: "idle", title: "Names stay here", text: "Names live on this page and this hospital's server. I never see them: they are replaced before I read the report." },
+  { at: "#drop-zone .seg", mood: "point", title: "See what I see", text: "Kip's view shows the report exactly as I receive it, with the names removed.", pad: 6 },
+  { at: "#assistant", mood: "wave", title: "Step 2: ask me to read it", text: "Connect your AI model with the gear, then ask: \"Read the report and check the pair.\" You can also talk to me with the microphone.", go: dockOpen },
+  { at: ".values-card", mood: "idle", title: "Or type the values yourself", text: "Every value is checked in plain code, not by me. Problems show beside the field." },
+  { at: ".mirror-card", mood: "surprised", title: "The Mirror", text: "Once the values are in, the Mirror shows why this donor cannot give: blood groups at the top, and a red thread for each antibody that meets a donor antigen." },
+  { at: ".verdict-bar", mood: "happy", title: "Step 3: register", text: "When every value checks out, Register lights up. You confirm before anything is saved." },
+  { at: ".pool-grid", mood: "point", title: "Every pair, in one place", text: "Search and filter the pool, open a pair to see its Mirror, download a summary PDF, or withdraw it.", go: () => view("pool") },
+  { at: ".zones", mood: "happy", title: "What leaves the hospital", text: "Only a pair token and a yes or no from a private check. That's the tour. When you're ready, start with New pair.", go: () => view("privacy") },
 ];
 
 let state = null;
@@ -45,7 +48,7 @@ export function startTour() {
   root.innerHTML = `
     <div class="tour-spot"></div>
     <div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
-      <div class="tour-top"><span class="tour-count"></span><button class="tour-x" type="button" aria-label="End the tour"><svg class="icon"><use href="#i-x"/></svg></button></div>
+      <div class="tour-top"><span class="tour-kip"></span><div class="tour-who"><strong>Kip</strong><span class="tour-count"></span></div><button class="tour-x" type="button" aria-label="End the tour"><svg class="icon"><use href="#i-x"/></svg></button></div>
       <h2 id="tour-title"></h2>
       <p class="tour-text"></p>
       <div class="tour-foot">
@@ -54,7 +57,9 @@ export function startTour() {
       </div>
     </div>`;
   document.body.append(root);
-  state = { root, i: -1, busy: false };
+  const kip = createKip({ size: 46, mood: "wave" });
+  root.querySelector(".tour-kip").append(kip);
+  state = { root, kip, i: -1, busy: false };
   root.querySelector('[data-t="next"]').addEventListener("click", () => move(1));
   root.querySelector('[data-t="back"]').addEventListener("click", () => move(-1));
   root.querySelector(".tour-x").addEventListener("click", endTour);
@@ -96,6 +101,7 @@ async function move(d) {
   if (!state) return;
   state.busy = false;
   card.querySelector(".tour-count").textContent = `${next + 1} of ${STEPS.length}`;
+  state.kip.setMood(step.mood || "idle");
   card.querySelector("h2").textContent = step.title;
   card.querySelector(".tour-text").textContent = step.text;
   card.querySelector('[data-t="back"]').hidden = next === 0;
@@ -109,10 +115,18 @@ async function move(d) {
 function place() {
   if (!state || state.i < 0) return;
   const step = STEPS[state.i];
-  const target = $(step.at);
+  const target = step.at && $(step.at);
   const spot = state.root.querySelector(".tour-spot");
   const card = state.root.querySelector(".tour-card");
-  if (!target) { spot.style.opacity = "0"; return; }
+  if (!target) {
+    Object.assign(spot.style, { opacity: "1", left: `${innerWidth / 2}px`, top: `${innerHeight / 2}px`, width: "0px", height: "0px" });
+    spot.classList.add("none");
+    card.style.left = `${(innerWidth - card.offsetWidth) / 2}px`;
+    card.style.top = `${(innerHeight - card.offsetHeight) / 2}px`;
+    state.kip.look(0, 0);
+    return;
+  }
+  spot.classList.remove("none");
   const pad = step.pad ?? 8;
   const r = target.getBoundingClientRect();
   const box = { x: Math.max(4, r.left - pad), y: Math.max(4, r.top - pad), w: r.width + pad * 2, h: r.height + pad * 2 };
@@ -129,8 +143,15 @@ function place() {
   else if (room.below >= ch + gap + m) { x = box.x + box.w / 2 - cw / 2; y = box.y + box.h + gap; }
   else if (room.above >= ch + gap + m) { x = box.x + box.w / 2 - cw / 2; y = box.y - ch - gap; }
   else { x = box.x + box.w / 2 - cw / 2; y = box.y + box.h - ch - gap; }
-  card.style.left = `${Math.max(m, Math.min(innerWidth - cw - m, x))}px`;
-  card.style.top = `${Math.max(m, Math.min(innerHeight - ch - m, y))}px`;
+  const left = Math.max(m, Math.min(innerWidth - cw - m, x));
+  const top = Math.max(m, Math.min(innerHeight - ch - m, y));
+  card.style.left = `${left}px`;
+  card.style.top = `${top}px`;
+  // Kip looks toward what he is showing
+  const kx = left + 40, ky = top + 36;
+  const dx = box.x + box.w / 2 - kx, dy = box.y + box.h / 2 - ky;
+  const d = Math.hypot(dx, dy) || 1;
+  state.kip.look(dx / d, dy / d);
 }
 
 /** A quiet offer on a first visit; never starts by itself. */
@@ -140,7 +161,8 @@ export function offerTour() {
   card.className = "tour-offer";
   card.setAttribute("role", "dialog");
   card.setAttribute("aria-label", "Guided tour");
-  card.innerHTML = `<span class="z-icon"><svg class="icon"><use href="#i-tour"/></svg></span><div><strong>New here?</strong><p>A two-minute tour shows each step.</p></div><button class="btn sm primary" type="button" data-o="start">Start the tour</button><button class="btn sm ghost" type="button" data-o="no">Not now</button>`;
+  card.innerHTML = `<span class="offer-kip"></span><div><strong>Hi, I'm Kip</strong><p>Want me to show you around? It takes two minutes.</p></div><button class="btn sm primary" type="button" data-o="start">Show me</button><button class="btn sm ghost" type="button" data-o="no">Not now</button>`;
+  card.querySelector(".offer-kip").append(createKip({ size: 40, mood: "wave" }));
   const close = (start) => {
     try { localStorage.setItem("mirror.tour", "offered"); } catch {}
     card.classList.add("leaving");
