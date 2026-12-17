@@ -16,3 +16,6 @@ Thumbs.db
 # pinned upstream clone (fetched by tools/vendor.mjs)
 vendor/agentic-web/
 .secrets/
+
+# Demo video production (footage, audio, renders, Remotion project)
+video/

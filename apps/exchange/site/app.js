@@ -522,8 +522,39 @@ class ExchangePage {
         dd.className = "mono";
         return [dt, dd];
       }));
+      const facts = document.createElement("div");
+      facts.className = "h-facts";
+      facts.innerHTML = `<span class="h-facts-tag">AgentFacts</span><span class="h-facts-text">Reading this hospital's agent record…</span>`;
+      card.querySelector(".h-actions").before(facts);
+      this.loadFacts(h, facts);
       return card;
     }));
+  }
+
+  /** Discovers a hospital's agents from its AgentFacts record (Project NANDA's format), live from its own origin. */
+  async loadFacts(h, el) {
+    const text = el.querySelector(".h-facts-text");
+    const url = `${h.origin}/.well-known/agentfacts.json`;
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const f = await res.json();
+      text.textContent = "";
+      const name = document.createElement("code");
+      name.textContent = f.agent_name;
+      const skills = document.createElement("span");
+      skills.textContent = ` ${f.skills.length} skills: ${f.skills.map((s) => s.id).join(", ")}. `;
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "Open the record";
+      text.append(name, skills, link);
+      el.classList.add("ok");
+    } catch (e) {
+      text.textContent = `Could not read ${url} (${e.message}).`;
+      el.classList.add("bad");
+    }
   }
 }
 

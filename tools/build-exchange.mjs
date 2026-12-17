@@ -7,7 +7,7 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, ex
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { federation, loadConfig } from "./federation.mjs";
-import { copyShared, inlineFavicon, writeHeaders } from "./site-common.mjs";
+import { copyShared, inlineFavicon, writeAgentFacts, writeHeaders } from "./site-common.mjs";
 
 const root = process.cwd();
 const local = process.argv.includes("--local");
@@ -73,6 +73,20 @@ const manifest = {
 };
 writeFileSync(path.join(out, "agent-manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 writeFileSync(path.join(out, "links.json"), JSON.stringify({ version: 1, networks: {} }, null, 2) + "\n");
+writeAgentFacts(out, {
+  id: "exchange",
+  name: "mirror_exchange_kip",
+  label: "MIRROR Exchange: Kip, the exchange coordinator",
+  description: "The MIRROR Exchange finds kidney swap loops across independent hospital websites with private set intersection and a verifiable arbiter. Its agent asks each receiving hospital's policy agent before anyone is promised a kidney, re-plans around declines and proposes loops that every hospital confirms on its own site.",
+  origin: fed.exchange.origin,
+  networks: ["exchange_desk"],
+  skills: [
+    { id: "read_round", description: "Reads the latest matching round: loops, anonymised offers and pre-screen answers." },
+    { id: "prescreen", description: "Asks each receiving hospital's policy agent whether it accepts an anonymised donor, and records the hospital's signed answer." },
+    { id: "plan_round", description: "Re-plans the round deterministically around declined offers." },
+    { id: "propose_loop", description: "Proposes a fully accepted loop to its hospitals for an all-or-nothing commit." },
+  ],
+});
 
 execFileSync(process.execPath, [path.join(vendor, "scripts/build_network.mjs"), hoconFile, "--manifest", path.join(out, "agent-manifest.json"), "--runtime", path.join(out, "runtime")], { stdio: "inherit" });
 

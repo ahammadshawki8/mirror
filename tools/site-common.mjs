@@ -53,3 +53,32 @@ export function writeHeaders(out, { publicFiles, pages = ["/", "/index.html"], l
   ].join("\n");
   writeFileSync(path.join(out, "_headers"), headers + "\n");
 }
+
+/**
+ * Writes the site's AgentFacts record (Project NANDA's agent metadata format,
+ * github.com/projnanda/agentfacts-format) to /.well-known/agentfacts.json, so
+ * registries and other agents can discover what this site's agents do and where they are.
+ */
+export function writeAgentFacts(out, { id, name, label, description, origin, skills, networks }) {
+  const facts = {
+    id: `mirrorswap:${id}`,
+    agent_name: `urn:agent:mirrorswap:${name}`,
+    label,
+    description,
+    version: "0.3.0",
+    documentationUrl: `${origin}/agent-manifest.json`,
+    jurisdiction: "Research prototype; fictional hospitals and synthetic patients",
+    provider: { name: "MIRROR (open source)", url: origin },
+    endpoints: { static: [origin, ...networks.map((n) => `${origin}/${n}.network.json`)] },
+    capabilities: {
+      modalities: ["text"],
+      streaming: false,
+      batch: false,
+      authentication: { methods: ["none"], requiredScopes: [] },
+    },
+    skills: skills.map((s) => ({ id: s.id, description: s.description, inputModes: ["text"], outputModes: ["text"], supportedLanguages: ["en"] })),
+    certification: { level: "self-declared", issuer: "Open Agentic Web Stage 1 conformance check (check_site.mjs)", issuanceDate: new Date().toISOString().slice(0, 10) + "T00:00:00Z" },
+  };
+  mkdirSync(path.join(out, ".well-known"), { recursive: true });
+  writeFileSync(path.join(out, ".well-known", "agentfacts.json"), JSON.stringify(facts, null, 2) + "\n");
+}

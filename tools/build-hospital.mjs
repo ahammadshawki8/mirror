@@ -10,7 +10,7 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFi
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { federation } from "./federation.mjs";
-import { copyShared, inlineFavicon, writeHeaders } from "./site-common.mjs";
+import { copyShared, inlineFavicon, writeAgentFacts, writeHeaders } from "./site-common.mjs";
 
 const id = process.argv[2];
 if (!id) throw new Error("usage: node tools/build-hospital.mjs <id>");
@@ -118,6 +118,19 @@ const manifest = {
 };
 writeFileSync(path.join(out, "agent-manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 writeFileSync(path.join(out, "links.json"), JSON.stringify({ version: 1, networks: {} }, null, 2) + "\n");
+writeAgentFacts(out, {
+  id: `${cfg.worker}`,
+  name: `${cfg.worker.replace(/-/g, "_")}_kip`,
+  label: `${cfg.name}: Kip and the policy desk`,
+  description: `${cfg.name} (${cfg.city}), a fictional hospital in the MIRROR kidney exchange. Its intake agent reads lab reports and registers incompatible pairs; its public policy agent tells the MIRROR Exchange whether this hospital accepts an anonymised donor. Patients' names and tissue types never leave this site.`,
+  origin: fed.hospitals.find((h) => h.code === cfg.code).origin,
+  networks: ["intake_desk", POLICY_NET],
+  skills: [
+    { id: "intake", description: "Reads a lab report with the names removed, fills the pair check, and registers the pair after the coordinator confirms." },
+    { id: "prescreen_offer", description: "Answers accept or decline for an anonymised donor profile (age, eGFR, renal arteries, BMI) under this hospital's own rules." },
+    { id: "confirm_loop", description: "Shows exchange proposals for this hospital's coordinator to confirm or decline." },
+  ],
+});
 
 // 6. publish both networks with the skill's own builder. Each network is checked
 // against the actions its own agents use; policy_desk goes last because the bridge it
