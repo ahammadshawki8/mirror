@@ -595,7 +595,7 @@ html.intro-out .app { animation: app-in 900ms 150ms var(--ease) backwards; }
 
 .dock-head h2 { gap: 8px; }
 .dock-kip { display: inline-flex; width: 38px; height: 38px; margin-right: 2px; }
-#agent-app .ns-msg.bot { position: relative; padding-left: 40px; min-height: 30px; }
+#agent-app .ns-msg.bot { position: relative; padding-left: 40px; min-height: 30px; flex-shrink: 0; }
 #agent-app .ns-msg.bot::before { content: ""; position: absolute; left: 0; top: -2px; width: 30px; height: 30px; background: var(--kip-img) center / contain no-repeat; }
 #agent-app .ns-msg.bot.dock-notice { margin-left: 40px; padding-left: 12px; }
 #agent-app .ns-msg.bot.dock-notice::before { left: -40px; top: 0; }
@@ -664,3 +664,8 @@ dialog [tabindex="-1"]:focus, dialog [tabindex="-1"]:focus-visible { outline: no
 .skip { position: fixed; left: 12px; top: -60px; z-index: 120; padding: 10px 16px; border-radius: var(--r-2); background: var(--surface); color: var(--ink); font-weight: 600; text-decoration: none; box-shadow: var(--shadow-2); transition: top 200ms var(--ease); }
 .skip:focus { top: 12px; }
 .stage:focus { outline: none; }
+/* A model may still answer with a wide table: it scrolls inside its bubble, never out of the panel. */
+#assistant table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: var(--t-12); }
+#assistant th, #assistant td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+/* Messages keep their full height: the list scrolls instead of squeezing them into each other. */
+#agent-app .ns-msgs > * { flex-shrink: 0; }

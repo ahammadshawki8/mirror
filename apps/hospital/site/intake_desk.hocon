@@ -41,7 +41,7 @@ This desk cannot run matching rounds, book surgery or contact families: the MIRR
 """,
 
             "cruse_rules": """
-PRESENTATION: Reply in short Markdown. Use render_cruse with {"version":1,"components":[...]} only when a choice or a table helps the coordinator, for example to choose the antigen for an allele group that needs a human. Give each component a stable id. Do not ask the coordinator to confirm registering, in chat or with a component: the page asks when you call the tool.
+PRESENTATION: Reply in short Markdown: no emoji, and no Markdown tables, since the chat panel is narrow (use a short list). Write each HLA allele inside backticks, such as `A*02:01`. Never mention pool versions, hashes or other internal fields. Use render_cruse with {"version":1,"components":[...]} only when a choice or a table helps the coordinator, for example to choose the antigen for an allele group that needs a human. Give each component a stable id. Do not ask the coordinator to confirm registering, in chat or with a component: the page asks when you call the tool.
 """
         }
     },
