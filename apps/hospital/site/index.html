@@ -44,8 +44,8 @@
               <button class="info" type="button" data-tip="Synthetic patients, private to your browser for two days." aria-label="About the demo sandbox">?</button>
             </div>
             <span class="visually-hidden" id="mode-hint"></span>
-            <button class="side-btn" type="button" id="reset-demo"><svg class="icon"><use href="#i-reset"/></svg>Start the demo again</button>
-            <button class="side-btn" type="button" id="coordinator-toggle" aria-expanded="false" aria-controls="coordinator-form"><svg class="icon"><use href="#i-key"/></svg>Coordinator access</button>
+            <button class="side-btn" type="button" id="reset-demo"><svg class="icon"><use href="#i-reset"/></svg><span>Start the demo again</span></button>
+            <button class="side-btn" type="button" id="coordinator-toggle" aria-expanded="false" aria-controls="coordinator-form"><svg class="icon"><use href="#i-key"/></svg><span>Coordinator access</span></button>
             <form class="coordinator-form" id="coordinator-form" hidden>
               <label class="visually-hidden" for="passphrase">Hospital passphrase</label>
               <input class="side-input" type="password" id="passphrase" autocomplete="current-password" maxlength="200" placeholder="Hospital passphrase">
@@ -100,7 +100,7 @@
                 <div class="matrix" id="matrix"></div>
               </article>
               <article class="card activity-card">
-                <header class="card-head"><h2>Recent activity</h2></header>
+                <header class="card-head"><h2>Recent activity</h2><a class="card-link" href="#pool">All pairs</a></header>
                 <ol class="activity" id="activity"></ol>
               </article>
             </div>
@@ -178,16 +178,19 @@
                       <p class="val-head">Recipient</p>
                       <label class="prop" data-for="recipient.bloodGroup"><span class="prop-k">Blood group</span><select class="select" id="r-blood"><option value="">Choose</option><option>O</option><option>A</option><option>B</option><option>AB</option></select><span class="problem"></span></label>
                       <label class="prop" data-for="recipient.typing"><span class="prop-k">HLA typing</span><input class="input mono" id="r-typing" spellcheck="false" placeholder="A*02:01, B*44:02"><span class="chips" data-chips="r-typing"></span><span class="problem"></span></label>
-                      <label class="prop" data-for="recipient.unacceptable"><span class="prop-k">Antibodies against</span><input class="input mono" id="r-unacceptable" spellcheck="false" placeholder="B7, DR4"><span class="chips" data-antibodies="r-unacceptable"></span><span class="problem"></span></label>
+                      <label class="prop" data-for="recipient.unacceptable"><span class="prop-k">Antibodies</span><input class="input mono" id="r-unacceptable" spellcheck="false" placeholder="B7, DR4"><span class="chips" data-antibodies="r-unacceptable"></span><span class="problem"></span></label>
                     </div>
                     <div class="val-col">
                       <p class="val-head">Donor</p>
                       <label class="prop" data-for="donor.bloodGroup"><span class="prop-k">Blood group</span><select class="select" id="d-blood"><option value="">Choose</option><option>O</option><option>A</option><option>B</option><option>AB</option></select><span class="problem"></span></label>
                       <label class="prop" data-for="donor.typing"><span class="prop-k">HLA typing</span><input class="input mono" id="d-typing" spellcheck="false" placeholder="A*01:01, B*08:01"><span class="chips" data-chips="d-typing"></span><span class="problem"></span></label>
-                      <div class="prop trio">
-                        <label data-for="donor.age"><span class="prop-k">Age</span><input class="input" id="d-age" type="number" min="18" max="80"><span class="problem"></span></label>
-                        <label><span class="prop-k">Arteries</span><input class="input" id="d-arteries" type="number" min="1" max="4"></label>
-                        <label><span class="prop-k">eGFR</span><input class="input" id="d-egfr" type="number" min="20" max="160"></label>
+                      <div class="prop health" data-for="donor.age">
+                        <div class="trio">
+                          <label class="mini"><span>Age</span><input id="d-age" type="number" min="18" max="80"></label>
+                          <label class="mini"><span>Arteries</span><input id="d-arteries" type="number" min="1" max="4"></label>
+                          <label class="mini"><span>eGFR</span><input id="d-egfr" type="number" min="20" max="160"></label>
+                        </div>
+                        <span class="problem"></span>
                       </div>
                     </div>
                   </div>
@@ -255,14 +258,14 @@
       <aside class="dock" id="assistant" aria-labelledby="assistant-heading">
         <div class="dock-head">
           <h2 id="assistant-heading">Assistant</h2>
-          <span class="dock-chip" id="assistant-status" role="status">Connecting</span>
+          <button class="dock-chip" id="assistant-status" type="button" aria-live="polite">Connecting</button>
         </div>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
           <div class="dock-agents" data-ns-slot="agents"></div>
           <div class="dock-chat" data-ns-slot="chat"></div>
           <details class="assistant-settings">
-            <summary><svg class="icon"><use href="#i-key"/></svg>AI model settings</summary>
+            <summary><svg class="icon"><use href="#i-key"/></svg><span class="s-closed">AI model settings</span><span class="s-open">Back to the chat</span></summary>
             <div data-ns-slot="settings"></div>
           </details>
         </div>

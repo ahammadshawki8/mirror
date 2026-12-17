@@ -17,6 +17,8 @@ const VIEWS = { overview: "Overview", intake: "New pair", pool: "Pairs", privacy
 const ABO = { O: ["O", "A", "B", "AB"], A: ["A", "AB"], B: ["B", "AB"], AB: ["AB"] };
 const GROUPS = ["O", "A", "B", "AB"];
 const daysAgo = (iso) => Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 86400000));
+const ago = (iso) => { const d = daysAgo(iso); return d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
+const escapeHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const aboBlocked = (p) => !ABO[p.donor.bloodGroup].includes(p.recipient.bloodGroup);
 
 class DeskPage {
@@ -119,7 +121,7 @@ class DeskPage {
     t.append(cap);
     $("#matrix").replaceChildren(t);
 
-    const items = [...this.state.pairs].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 8);
+    const items = [...this.state.pairs].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 12);
     $("#activity").replaceChildren(
       ...items.map((p, i) => {
         const li = document.createElement("li");
@@ -134,6 +136,7 @@ class DeskPage {
         return li;
       }),
     );
+    fitList($("#activity"));
   }
 
   visiblePairs() {
@@ -192,28 +195,31 @@ class DeskPage {
       return;
     }
     if (!this.selected) this.selected = p.token;
-    const { svg, conflicts, aboOk } = buildMirror(p, { compact: true });
+    const { svg, conflicts, aboOk } = buildMirror(p, { width: 460 });
     box.innerHTML = `
-      <div class="d-head"><p></p><h2></h2></div>
+      <div class="d-head">
+        <div><p></p><h2></h2></div>
+        <div class="d-actions">
+          <button class="btn sm" type="button" data-act="pdf"><svg class="icon"><use href="#i-pdf"/></svg>Summary PDF</button>
+          <button class="btn sm ghost danger icon-only" type="button" data-act="withdraw" data-tip="Withdraw this pair" aria-label="Withdraw this pair"><svg class="icon"><use href="#i-trash"/></svg></button>
+        </div>
+      </div>
       <div class="d-mirror"></div>
-      <dl class="d-props">
-        <dt>Why not direct</dt><dd class="y"></dd>
-        <dt>Antibodies</dt><dd class="u"></dd>
-        <dt>Donor antigens</dt><dd class="d"></dd>
-        <dt>Donor</dt><dd class="a"></dd>
-        <dt>Status</dt><dd class="s"></dd>
-      </dl>
-      <div class="d-actions">
-        <button class="btn sm" type="button" data-act="pdf"><svg class="icon"><use href="#i-pdf"/></svg>Summary PDF</button>
-        <button class="btn sm ghost danger" type="button" data-act="withdraw"><svg class="icon"><use href="#i-trash"/></svg>Withdraw</button>
-      </div>`;
-    box.querySelector(".d-head p").textContent = p.token;
+      <dl class="d-facts">
+        <div class="fact lead"><dt>Why not direct</dt><dd class="y"></dd></div>
+        <div class="fact"><dt>Status</dt><dd class="s"></dd></div>
+        <div class="fact"><dt>Recipient antibodies</dt><dd class="u"></dd></div>
+        <div class="fact"><dt>Donor, ${escapeHtml(capital(p.relation))}</dt><dd class="d"></dd></div>
+      </dl>`;
+    box.querySelector(".d-head p").textContent = `${p.token}, registered ${ago(p.createdAt)}`;
     box.querySelector(".d-head h2").textContent = `${p.recipientName} and ${p.donorName}`;
     box.querySelector(".d-mirror").append(svg);
-    box.querySelector(".y").textContent = aboOk ? `Antibodies against ${conflicts.join(", ") || "a donor antigen"}` : `Blood group ${p.donor.bloodGroup} to ${p.recipient.bloodGroup}`;
+    box.querySelector(".y").textContent = aboOk ? `Antibodies against ${conflicts.join(", ") || "a donor antigen"}` : `Blood group ${p.donor.bloodGroup} cannot give to ${p.recipient.bloodGroup}`;
     box.querySelector(".u").replaceChildren(...(p.recipient.unacceptable.length ? p.recipient.unacceptable.map((a) => chip(a, conflicts.includes(a) ? "breaks" : "plain")) : [document.createTextNode("None")]));
-    box.querySelector(".d").replaceChildren(...p.donor.antigens.map((a) => chip(a, conflicts.includes(a) ? "breaks" : "plain")));
-    box.querySelector(".a").textContent = `${capital(p.relation)}, age ${p.donor.age}${p.donor.egfr ? `, eGFR ${p.donor.egfr}` : ""}`;
+    const donorFacts = document.createElement("span");
+    donorFacts.className = "d-meta";
+    donorFacts.textContent = `Age ${p.donor.age}${p.donor.egfr ? `, eGFR ${p.donor.egfr}` : ""}`;
+    box.querySelector(".d").replaceChildren(donorFacts, ...p.donor.antigens.filter((a) => conflicts.includes(a)).map((a) => chip(a, "breaks")));
     box.querySelector(".s").innerHTML = statusMark(p.status);
     box.querySelector('[data-act="pdf"]').addEventListener("click", () => this.downloadSummary(p));
     const w = box.querySelector('[data-act="withdraw"]');
@@ -546,6 +552,19 @@ function partialPair(draft) {
   };
 }
 
+/** Shows only the rows that fit the list's box, so the card never scrolls. */
+function fitList(ol) {
+  const rows = [...ol.children];
+  for (const li of rows) { li.hidden = false; li.classList.remove("last"); }
+  const limit = ol.getBoundingClientRect().bottom;
+  let last = null;
+  for (const li of rows) {
+    if (li.getBoundingClientRect().bottom > limit + 1) li.hidden = true;
+    else last = li;
+  }
+  last?.classList.add("last");
+}
+
 function renderChips() {
   const donor = new Set(list($("#d-typing").value).map((a) => alleleToAntigen(a)).filter((x) => x.ok).map((x) => x.antigen));
   const ab = document.querySelector("[data-antibodies]");
@@ -757,6 +776,7 @@ if (typeof window !== "undefined") {
     });
   }
 
+  new ResizeObserver(() => fitList($("#activity"))).observe($("#activity"));
   $("#reset-demo").addEventListener("click", () => page.resetDemo());
   $("#coordinator-toggle").addEventListener("click", (e) => {
     const form = $("#coordinator-form");

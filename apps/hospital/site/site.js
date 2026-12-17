@@ -33,7 +33,10 @@ export class AssistantMount {
       const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       status.textContent = needsKey ? "Needs a model key" : "Ready";
       status.className = `dock-chip ${needsKey ? "key" : "ready"}`;
-      if (needsKey) document.querySelector(".assistant-settings")?.setAttribute("open", "");
+      const settings = document.querySelector(".assistant-settings");
+      document.querySelector("#assistant")?.classList.toggle("needs-key", needsKey);
+      if (settings) settings.open = false; // the chat stays in view; the coral bar under it opens the key setup
+      status.onclick = () => { if (settings) settings.open = !settings.open; };
       if (!needsKey) {
         const first = document.querySelector("#ns-msgs .ns-msg.bot");
         if (first) first.textContent = AssistantMount.GREETING;
