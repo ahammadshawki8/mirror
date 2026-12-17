@@ -5,6 +5,27 @@
   "license": "MIT",
   "type": "module",
   "exports": "./src/index.mjs",
-  "files": ["src"],
-  "scripts": { "test": "node --test test/*.test.mjs" }
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "author": "Ahammad Shawki",
+  "keywords": [
+    "commit",
+    "all-or-nothing",
+    "idempotent",
+    "multi-party",
+    "protocol"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahammadshawki8/mirror.git",
+    "directory": "packages/allornothing"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

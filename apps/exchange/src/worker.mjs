@@ -185,7 +185,7 @@ async function storeStep(env, id, step, envelope, summary) {
 /** The arbiter's input: every waiting pair as a token, every signed edge, minus declined offers. */
 async function buildInput(env, round, declined) {
   const fed = fedOf(env);
-  const keyOf = (code) => fed.hospitals.find((h) => h.code === code).publicKey;
+  const keyOf = (code) => fed.hospitals.find((h) => h.code === code)?.publicKey;
   const pairs = [];
   const edges = [];
   for (const h of round.hospitals) {
@@ -207,7 +207,9 @@ async function profiles(env, round) {
   const fed = fedOf(env);
   const out = {};
   for (const h of round.hospitals) {
-    const d = await open(await stepBody(env, round.id, `donors:${h}`), fed.hospitals.find((x) => x.code === h).publicKey, { maxAgeMs: 1e12 });
+    const member = fed.hospitals.find((x) => x.code === h);
+    if (!member) continue; // a hospital that has since left the federation
+    const d = await open(await stepBody(env, round.id, `donors:${h}`), member.publicKey, { maxAgeMs: 1e12 });
     for (const p of d?.profiles || []) out[p.token] = p;
   }
   return out;

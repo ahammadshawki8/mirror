@@ -81,7 +81,7 @@
 
 /* ---------- hospitals ---------- */
 #view-hospitals { grid-template-rows: auto minmax(0, 1fr); }
-.ex-hospitals { min-height: 0; overflow: auto; display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; align-content: start; padding: 2px; }
+.ex-hospitals { min-height: 0; overflow: auto; display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 14px; align-content: start; padding: 2px; }
 .h-card { padding: 18px 20px 16px; gap: 12px; }
 .h-top { display: flex; gap: 14px; align-items: center; }
 .h-badge { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--c); color: #fff; font-weight: 700; letter-spacing: 0.04em; }

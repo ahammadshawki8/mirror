@@ -7,6 +7,8 @@
     <title>MIRROR Exchange</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="agent-manifest" href="agent-manifest.json">
+    <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="mirror.css">
     <link rel="stylesheet" href="page.css">
     <link rel="stylesheet" href="kip.css">
@@ -35,6 +37,7 @@
         <p class="intro-tag">Where Every <em>Match</em> Finds Its Way.</p>
       </div>
     </div>
+    <a class="skip" href="#main">Skip to the page</a>
     <div class="app" id="app">
       <aside class="side" aria-label="Exchange navigation">
         <a class="brand" href="#round" aria-label="MIRROR Exchange, this round">
@@ -67,7 +70,7 @@
         </svg>
       </aside>
 
-      <main class="stage">
+      <main class="stage" id="main" tabindex="-1">
         <header class="topbar">
           <div class="crumbs">
             <span class="crumb-root">MIRROR Exchange</span>

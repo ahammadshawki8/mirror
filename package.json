@@ -14,7 +14,8 @@
     "secrets": "node tools/secrets.mjs",
     "build": "node tools/build-exchange.mjs && node tools/build-hospital.mjs a && node tools/build-hospital.mjs b && node tools/build-hospital.mjs c && node tools/build-hospital.mjs d",
     "sim": "node tools/sim/simulate.mjs",
-    "matrix": "node tools/model-matrix.mjs"
+    "matrix": "node tools/model-matrix.mjs",
+    "join": "node tools/join.mjs"
   },
   "engines": {
     "node": ">=20"

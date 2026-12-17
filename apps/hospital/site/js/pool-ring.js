@@ -85,7 +85,7 @@ export function buildRing(pairs, abo, onSelect) {
     const g = el("g", {
       class: `pair ${abob ? "abo" : "hla"}`, tabindex: 0, role: "button", "data-i": i,
       "data-tip": `${p.token}: ${p.recipientName} and ${p.donorName}. ${abob ? `Blood group ${p.donor.bloodGroup} cannot give to ${p.recipient.bloodGroup}` : "Blocked by antibodies"}`,
-      "aria-label": `${p.token}, ${abob ? "blocked by blood group" : "blocked by antibodies"}. Open the pair.`,
+      "aria-label": `${p.donor.bloodGroup} to ${p.recipient.bloodGroup}, ${p.token}, ${abob ? "blocked by blood group" : "blocked by antibodies"}. Open the pair.`,
       style: `animation-delay:${120 + i * 55}ms`,
     }, nodeLayer);
     const big = R + 0;

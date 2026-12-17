@@ -16,7 +16,7 @@
   /* brand */
   --navy: #12304a;
   --navy-deep: #0d2236;
-  --teal: #1f8577;
+  --teal: #19766a;
   --coral: #ee7b5b;
   --sage: #b9d3c8;
   --cream: #f7f2e9;
@@ -38,13 +38,13 @@
   --line-strong: #c9d4d8;
   --ink: #12273a;
   --ink-2: #4d5d6c;
-  --ink-3: #8794a1;
+  --ink-3: #5f6d7a;
 
   /* meaning: always a glyph plus words */
   --holds: var(--teal);  --holds-wash: #e3f2ef;
-  --waits: #3a74a8;      --waits-wash: #e6eef7;
-  --human: #c4861c;      --human-wash: #fbf0dc;
-  --breaks: #c8413b;     --breaks-wash: #fbe6e3;
+  --waits: #2c6293;      --waits-wash: #e6eef7;
+  --human: #8f5e0f;      --human-wash: #fbf0dc;
+  --breaks: #b0362f;     --breaks-wash: #fbe6e3;
   --accent: var(--coral); --accent-wash: #fdebe4;
 
   --font: "Atkinson Next", system-ui, sans-serif;

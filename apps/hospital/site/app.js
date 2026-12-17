@@ -331,6 +331,7 @@ class DeskPage {
     const data = this.proposals || { proposals: [] };
     const waiting = (data.proposals || []).filter((p) => p.status === "open" && !p.myVote).length;
     $("#loops-dot").hidden = !waiting;
+    $("#loops-eyebrow").textContent = data.mode === "coordinator" ? "From the MIRROR Exchange, answering as this hospital's coordinator" : "Demo: anyone can answer for this hospital here. In real use, only its signed-in coordinator can.";
     $("#loops-title").textContent = waiting ? `${waiting === 1 ? "A loop is" : `${waiting} loops are`} waiting for your answer` : "Loops from the Exchange";
     if (!data.ok && data.reason) {
       box.innerHTML = `<div class="loops-empty"><p class="drop-title"></p></div>`;

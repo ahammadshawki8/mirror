@@ -4,7 +4,31 @@
   "description": "Plain-code checks for HLA typing, blood groups and virtual crossmatch, plus synthetic pairs and lab reports.",
   "license": "MIT",
   "type": "module",
-  "exports": { ".": "./src/index.mjs", "./synthetic": "./src/synthetic.mjs" },
-  "files": ["src"],
-  "scripts": { "test": "node --test test/*.test.mjs" }
+  "exports": {
+    ".": "./src/index.mjs",
+    "./synthetic": "./src/synthetic.mjs"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "author": "Ahammad Shawki",
+  "keywords": [
+    "hla",
+    "abo",
+    "crossmatch",
+    "kidney",
+    "transplant"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahammadshawki8/mirror.git",
+    "directory": "packages/mirror-hla"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

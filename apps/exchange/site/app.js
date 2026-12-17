@@ -51,6 +51,8 @@ class ExchangePage {
 
   async load() {
     this.fed = await (await fetch("/api/federation")).json();
+    const word = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][this.fed.hospitals.length] ?? String(this.fed.hospitals.length);
+    $("#round-title").textContent = `${word} hospitals, one pool`;
     $("#fed-size").textContent = `${this.fed.hospitals.length} hospitals, ${new Set(this.fed.hospitals.map((h) => h.city)).size} cities`;
     $("#fed-legend").replaceChildren(...this.fed.hospitals.map((h) => {
       const li = document.createElement("li");

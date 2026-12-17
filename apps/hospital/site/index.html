@@ -7,6 +7,8 @@
     <title>{{name}}: MIRROR exchange desk</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="agent-manifest" href="agent-manifest.json">
+    <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="mirror.css">
     <link rel="stylesheet" href="page.css">
     <link rel="stylesheet" href="kip.css">
@@ -34,6 +36,7 @@
         <p class="intro-tag">Where Every <em>Match</em> Finds Its Way.</p>
       </div>
     </div>
+    <a class="skip" href="#main">Skip to the page</a>
     <div class="app" id="app">
       <aside class="side" aria-label="Hospital navigation">
         <a class="brand" href="#overview" aria-label="MIRROR, overview">
@@ -82,7 +85,7 @@
         </svg>
       </aside>
 
-      <main class="stage">
+      <main class="stage" id="main" tabindex="-1">
         <header class="topbar">
           <div class="crumbs">
             <span class="crumb-root">{{name}}</span>
@@ -101,8 +104,8 @@
           <section class="view" id="view-overview" data-view="overview" aria-labelledby="overview-title">
             <div class="view-head">
               <div>
-                <p class="eyebrow-date" id="today"></p>
-                <h1 id="overview-title">Pairs waiting</h1>
+                <p class="eyebrow-date" id="today">&nbsp;</p>
+                <h1 id="overview-title">Pairs waiting for a kidney</h1>
               </div>
               <div class="head-actions">
                 <button class="btn" type="button" data-cmd="upload"><svg class="icon"><use href="#i-upload"/></svg>Upload a report</button>
@@ -272,7 +275,7 @@
           <section class="view" id="view-loops" data-view="loops" aria-labelledby="loops-title" hidden>
             <div class="view-head">
               <div>
-                <p class="eyebrow-date">From the MIRROR Exchange</p>
+                <p class="eyebrow-date" id="loops-eyebrow">From the MIRROR Exchange</p>
                 <h1 id="loops-title">Loops waiting for an answer</h1>
               </div>
               <div class="head-actions">
