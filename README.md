@@ -82,8 +82,8 @@ Reproducible with fixed seeds: `npm run sim` and `npm run matrix`. Synthetic dat
 
 | Number | Result |
 |---|---|
-| Federation gain | 8.35 transplants per round when each of 4 hospitals matches alone, 16.45 when they match together: 2.0x (60 seeds, 8 pairs each) |
-| Pre-screen gain | without a pre-screen, 47.9% of proposed loops break at commit; with it, 65% more transplants go ahead |
+| Federation gain | 8.58 transplants per round when each of 4 hospitals matches alone, 17.27 when they match together: 2.0x (60 seeds, 8 pairs each, blood groups from each country's published shares) |
+| Pre-screen gain | without a pre-screen, 50.3% of proposed loops break at commit; with it, 67% more transplants go ahead |
 | Commit safety | 20,000 proposals with 15,651 lost-and-resent votes and 20,335 duplicate deliveries: 0 violations of the all-or-nothing rules |
 | Minimum model for Kip's intake | gpt-oss-20b and gpt-oss-120b passed 4 of 4 (three lab styles and a pool question: every value right, no unasked registration, no names) |
 

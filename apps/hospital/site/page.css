@@ -40,8 +40,6 @@
 .nav-item[aria-current="page"] { color: #fff; }
 .nav-item[aria-current="page"] .icon { color: var(--coral); }
 .nav-ink { position: absolute; left: 0; right: 0; top: 0; height: 40px; border-radius: var(--r-1); background: var(--frame-active); transition: transform 380ms var(--spring); z-index: 0; }
-.nav-count { margin-left: auto; min-width: 24px; height: 22px; padding: 0 7px; border-radius: 11px; background: rgba(255, 255, 255, 0.08); font-size: var(--t-12); display: grid; place-items: center; font-variant-numeric: tabular-nums; }
-.nav-kbd { margin-left: auto; background: transparent; border-color: var(--frame-line); color: var(--frame-ink-2); }
 
 .side-foot { position: relative; z-index: 1; margin-top: auto; display: grid; gap: 12px; }
 .session { padding: 12px; border-radius: var(--r-2); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--frame-line); }
@@ -135,6 +133,7 @@
 .ring .edge.lit .edge-line { stroke: var(--teal); stroke-width: 1.8; }
 .ring .c-num { font-family: var(--font); font-weight: 200; font-size: 64px; fill: var(--navy); letter-spacing: -2px; animation: rise-in 800ms 500ms var(--ease) backwards; }
 .ring .c-word { font-family: var(--font); font-weight: 300; font-size: 30px; fill: var(--navy); letter-spacing: -0.5px; animation: rise-in 800ms 500ms var(--ease) backwards; }
+.ring .c-back { fill: var(--surface); opacity: 0.94; stroke: var(--line); stroke-width: 1; }
 .ring .c-cap { font-family: var(--font); font-size: 13px; fill: var(--ink-3); animation: rise-in 800ms 650ms var(--ease) backwards; }
 .ring.focus .centre { opacity: 0.2; }
 .ring .centre { transition: opacity 240ms var(--ease); }
@@ -460,10 +459,10 @@
     clip-path: inset(0 164px 0 0 round 0); transition: clip-path 300ms var(--ease), box-shadow 300ms var(--ease);
   }
   .app:not(.dock-closed) .side:is(:hover, :focus-within) { clip-path: inset(0 0 0 0 round 0 var(--r-3) var(--r-3) 0); box-shadow: 18px 0 40px rgba(13, 34, 54, 0.28); transition-delay: 140ms; }
-  .app:not(.dock-closed) .side:not(:hover):not(:focus-within) :is(.nav-item > span, .nav-kbd, .side-btn > span, .h-name, .h-place, .side-legal, .info) { opacity: 0; }
+  .app:not(.dock-closed) .side:not(:hover):not(:focus-within) :is(.nav-item > span, .side-btn > span, .h-name, .h-place, .side-legal, .info) { opacity: 0; }
   .app:not(.dock-closed) .side:not(:hover):not(:focus-within) :is(.hospital, .session) { background: transparent; border-color: transparent; }
   .app:not(.dock-closed) .side:not(:hover):not(:focus-within) .session-mode { color: transparent; }
-  .app:not(.dock-closed) .side :is(.nav-item > span, .nav-kbd, .side-btn > span, .h-name, .h-place, .side-legal, .info, .hospital, .session, .session-mode) { transition: opacity 220ms var(--ease), background 220ms var(--ease), border-color 220ms var(--ease), color 220ms var(--ease); }
+  .app:not(.dock-closed) .side :is(.nav-item > span, .side-btn > span, .h-name, .h-place, .side-legal, .info, .hospital, .session, .session-mode) { transition: opacity 220ms var(--ease), background 220ms var(--ease), border-color 220ms var(--ease), color 220ms var(--ease); }
 }
 
 /* ---------- smaller screens: the dock becomes a drawer ---------- */

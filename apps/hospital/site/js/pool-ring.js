@@ -117,6 +117,7 @@ export function buildRing(pairs, abo, onSelect) {
 
   // the centre: how many swaps close inside these walls
   const centre = el("g", { class: "centre" }, svg);
+  el("circle", { cx: C, cy: C, r: 98, class: "c-back" }, centre);
   if (cycles.length) {
     const num = el("text", { x: C, y: C + 10, "text-anchor": "middle", class: "c-num" }, centre);
     num.textContent = String(cycles.length);

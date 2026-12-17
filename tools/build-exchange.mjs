@@ -23,7 +23,7 @@ for (const name of readdirSync(out)) rmSync(path.join(out, name), { recursive: t
 const hsite = path.join(root, "apps/hospital/site");
 for (const f of ["page.css", "kip.css", "intro.js", "site.js"]) cpSync(path.join(hsite, f), path.join(out, f));
 mkdirSync(path.join(out, "js"), { recursive: true });
-for (const f of ["kip.js", "pilot.js", "ui.js", "voice.js", "dialog.js"]) cpSync(path.join(hsite, "js", f), path.join(out, "js", f));
+for (const f of ["kip.js", "pilot.js", "ui.js", "voice.js", "dialog.js", "tour.js"]) cpSync(path.join(hsite, "js", f), path.join(out, "js", f));
 cpSync(path.join(root, "apps/exchange/site"), out, { recursive: true });
 cpSync(path.join(root, "packages/mirror-arbiter/src"), path.join(out, "js/mirror-arbiter"), { recursive: true });
 

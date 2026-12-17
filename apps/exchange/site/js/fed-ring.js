@@ -91,11 +91,11 @@ export function buildFedRing({ pairs, edges, loops, hospitals, declined = [] }) 
     el("circle", { cx: p.x, cy: p.y, r: 13, class: "halo", stroke: color[p.h] }, g);
   });
   const centre = el("g", { class: "centre" }, svg);
-  el("circle", { cx: C, cy: C, r: 62, class: "c-back" }, centre);
+  el("circle", { cx: C, cy: C, r: 84, class: "c-back" }, centre);
   const transplants = loops.reduce((n, l) => n + l.key.slice(2).split(",").length, 0);
   const n1 = el("text", { x: C, y: C + 6, "text-anchor": "middle", class: "c-num" }, centre);
   n1.textContent = transplants ? String(transplants) : "None";
   const n2 = el("text", { x: C, y: C + 36, "text-anchor": "middle", class: "c-cap" }, centre);
-  n2.textContent = transplants === 1 ? "transplant this round" : "transplants this round";
+  n2.textContent = transplants === 1 ? "transplant" : "transplants";
   return svg;
 }

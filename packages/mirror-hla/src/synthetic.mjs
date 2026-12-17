@@ -26,12 +26,20 @@ const weighted = (r, entries) => {
   return entries[entries.length - 1][0];
 };
 
-const ABO = [
-  ["O", 40],
-  ["A", 32],
-  ["B", 22],
-  ["AB", 6],
-];
+// Blood group shares per region, in percent (Rh positive and negative added together):
+// - levant, Jordan: national blood bank donors, Al Hroob et al., Medicina 2020;56(12):701,
+//   https://pmc.ncbi.nlm.nih.gov/articles/PMC7765551
+// - iberia, Portugal: Portuguese Blood Institute figures, as tabulated in Wikipedia's
+//   "Blood type distribution by country"
+// - southasia, Bangladesh: Dewan, Egyptian Journal of Medical Human Genetics 2015;16(2):141,
+//   https://doi.org/10.1016/j.ejmhg.2015.01.002
+// - westafrica, Ghana: Wikipedia's "Blood type distribution by country" (no primary source given)
+const ABO_BY_REGION = {
+  levant: [["O", 37.4], ["A", 36.8], ["B", 18.6], ["AB", 6.3]],
+  iberia: [["O", 42.3], ["A", 46.6], ["B", 7.7], ["AB", 3.4]],
+  southasia: [["O", 29.7], ["A", 26.8], ["B", 33.7], ["AB", 9.8]],
+  westafrica: [["O", 58.3], ["A", 18.9], ["B", 19.6], ["AB", 3.0]],
+};
 
 const ALLELES = {
   A: ["A*01:01", "A*02:01", "A*03:01", "A*11:01", "A*24:02", "A*26:01", "A*29:02", "A*30:01", "A*31:01", "A*33:03", "A*68:01"],
@@ -96,7 +104,7 @@ export function makePair(r, { region = "levant", index = 0, usedNames = new Set(
     if (attempt < 250 && (usedNames.has(recipientName) || usedNames.has(donorName))) continue;
     const recipient = {
       name: recipientName,
-      bloodGroup: weighted(r, ABO),
+      bloodGroup: weighted(r, ABO_BY_REGION[region] || ABO_BY_REGION.levant),
       typing: typing(r),
       age: 18 + Math.floor(r() * 55),
     };
@@ -111,7 +119,7 @@ export function makePair(r, { region = "levant", index = 0, usedNames = new Set(
     const donor = {
       name: donorName,
       relation,
-      bloodGroup: weighted(r, ABO),
+      bloodGroup: weighted(r, ABO_BY_REGION[region] || ABO_BY_REGION.levant),
       typing: typing(r),
       age: 22 + Math.floor(r() * 46),
       renalArteries: r() < 0.2 ? 2 : 1,

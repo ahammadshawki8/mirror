@@ -327,7 +327,7 @@ class DeskPage {
 
   renderProposals() {
     const box = $("#loops-list");
-    if (!box) return;
+    if (!box || !this.state?.hospital) return; // drawn again once the hospital's state has loaded
     const data = this.proposals || { proposals: [] };
     const waiting = (data.proposals || []).filter((p) => p.status === "open" && !p.myVote).length;
     $("#loops-dot").hidden = !waiting;

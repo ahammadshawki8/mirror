@@ -4,6 +4,7 @@ import { buildFedRing } from "./js/fed-ring.js";
 import { arbitrate, solve } from "./js/mirror-arbiter/index.mjs";
 import { kipSay } from "./js/kip.js";
 import { pilot } from "./js/pilot.js";
+import { startTour, offerTour } from "./js/tour.js";
 
 const $ = (s) => document.querySelector(s);
 const VIEWS = { round: "Round", loops: "Loops", verify: "Verify", hospitals: "Hospitals" };
@@ -370,7 +371,7 @@ class ExchangePage {
       const tr = document.createElement("tr");
       tr.innerHTML = `<td class="mono"></td><td></td><td class="say"></td><td class="act"></td>`;
       tr.children[0].textContent = `${o.donorToken} to ${o.recipientToken}`;
-      tr.children[1].textContent = o.donor ? `${o.donor.age} y, eGFR ${o.donor.egfr ?? "?"}, ${o.donor.renalArteries} artery${o.donor.renalArteries === 1 ? "" : "ies"}${o.donor.bmi ? `, BMI ${o.donor.bmi}` : ""}` : "Profile not shared";
+      tr.children[1].textContent = o.donor ? `${o.donor.age} y, eGFR ${o.donor.egfr ?? "?"}, ${o.donor.renalArteries} ${o.donor.renalArteries === 1 ? "artery" : "arteries"}${o.donor.bmi ? `, BMI ${o.donor.bmi}` : ""}` : "Profile not shared";
       const say = tr.children[2];
       if (s) {
         say.innerHTML = `<span class="mark ${s.accept ? "holds" : "breaks"}"><span></span></span><small></small>`;
@@ -564,6 +565,8 @@ export class App {
     go(location.hash.slice(1) || "round");
     document.body.classList.add("boot");
 
+    $("#start-tour").addEventListener("click", startTour);
+    if (!navigator.webdriver || /[?&]tour\b/.test(location.search)) setTimeout(offerTour, document.documentElement.classList.contains("intro") ? 3700 : 1200);
     $("#run-round").addEventListener("click", () => page.runRound());
     $("#prescreen-all").addEventListener("click", () => page.prescreenAll());
     $("#replan").addEventListener("click", () => page.replan());
@@ -602,6 +605,7 @@ export class App {
       { group: "Round", label: "Run a round", icon: "i-loop", run: () => page.runRound() },
       { group: "Round", label: "Pre-screen every offer", icon: "i-check", run: () => page.prescreenAll() },
       { group: "Round", label: "Re-run this round in the browser", icon: "i-check", run: () => { go("verify"); page.verify(); } },
+      { group: "Help", label: "Take the guided tour", icon: "i-tour", run: () => startTour() },
       { group: "Kip", label: "Show or hide Kip", icon: "i-panel", run: () => $("#toggle-dock").click() },
       ...(page.fed?.hospitals || []).map((h) => ({ group: "Hospitals", label: `Open ${h.name}`, icon: "i-pool", run: () => window.open(h.origin, "_blank", "noopener") })),
     ]);
