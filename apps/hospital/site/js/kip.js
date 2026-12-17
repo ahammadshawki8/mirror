@@ -4,25 +4,27 @@
 
 const BODY = "M34 6 C49 6 58 17 58 32 C58 47 48 58 34 58 C22 58 10 54 9 45 C8 39 16 37 18 32 C16 27 8 25 9 19 C10 10 22 6 34 6 Z";
 
+const FACE = `
+      <g class="k-eye l"><g class="k-lid"><ellipse class="k-open" cx="29" cy="29.5" rx="2.7" ry="3.5"/><circle class="k-glint" cx="30" cy="28" r="1"/></g><path class="k-happy" d="M26.4 30.6 Q29 27 31.6 30.6"/><path class="k-shut" d="M26.4 30 H31.6"/></g>
+      <g class="k-eye r"><g class="k-lid"><ellipse class="k-open" cx="41" cy="29.5" rx="2.7" ry="3.5"/><circle class="k-glint" cx="42" cy="28" r="1"/></g><path class="k-happy" d="M38.4 30.6 Q41 27 43.6 30.6"/><path class="k-shut" d="M38.4 30 H43.6"/></g>
+      <path class="k-brow l" d="M26.6 24.8 L31 23.3"/><path class="k-brow r" d="M39 23.3 L43.4 24.8"/>
+      <path class="k-mouth smile" d="M32.2 36.6 Q35 39.4 37.8 36.6"/>
+      <path class="k-mouth grin" d="M31.4 35.8 Q35 42 38.6 35.8 Z"/>
+      <ellipse class="k-mouth oh" cx="35" cy="37.6" rx="1.8" ry="2.2"/>
+      <path class="k-mouth flat" d="M32.6 37.6 Q35 36.8 37.4 37.6"/>`;
+
 const SVG = `
 <svg class="kip-svg" viewBox="0 0 64 64" aria-hidden="true">
   <defs>
-    <radialGradient id="kip-g" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#3bb5a3"/><stop offset="1" stop-color="#1a7a6d"/></radialGradient>
+    <linearGradient id="kip-g" x1="0.15" y1="0.05" x2="0.85" y2="1"><stop offset="0" stop-color="#9be6d8"/><stop offset="0.55" stop-color="#54c4b1"/><stop offset="1" stop-color="#34a693"/></linearGradient>
+    <radialGradient id="kip-h" cx="0.35" cy="0.25" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   </defs>
+  <ellipse class="k-ground" cx="34" cy="61.5" rx="17" ry="2.2"/>
   <g class="k-bob">
-    <path class="k-shadow" d="${BODY}" transform="translate(0 2)"/>
     <path class="k-body" d="${BODY}" fill="url(#kip-g)"/>
-    <ellipse class="k-shine" cx="30" cy="14" rx="9" ry="3.6" transform="rotate(-12 30 14)"/>
-    <g class="k-face">
-      <g class="k-eye l"><rect class="k-open" x="26.5" y="24" width="5.4" height="9" rx="2.7"/><path class="k-happy" d="M26 30.5 Q29.2 25.8 32.4 30.5"/><path class="k-shut" d="M26 29 H32.4"/></g>
-      <g class="k-eye r"><rect class="k-open" x="38.5" y="24" width="5.4" height="9" rx="2.7"/><path class="k-happy" d="M38 30.5 Q41.2 25.8 44.4 30.5"/><path class="k-shut" d="M38 29 H44.4"/></g>
-      <path class="k-brow l" d="M25.8 22.6 L31.8 20.8"/><path class="k-brow r" d="M38.6 20.8 L44.6 22.6"/>
-      <circle class="k-cheek" cx="23.5" cy="36" r="2.6"/><circle class="k-cheek" cx="47" cy="36" r="2.6"/>
-      <path class="k-mouth smile" d="M31.5 38.5 Q35.2 42 39 38.5"/>
-      <path class="k-mouth grin" d="M30.5 37.5 Q35.2 44.5 40 37.5 Z"/>
-      <ellipse class="k-mouth oh" cx="35.2" cy="40" rx="2.2" ry="2.6"/>
-      <path class="k-mouth flat" d="M32 40 Q35.2 38.6 38.5 40"/>
-    </g>
+    <path class="k-glow" d="${BODY}" fill="url(#kip-h)"/>
+    <g class="k-face"><g transform="translate(35 32) scale(1.22) translate(-35 -32)">${FACE}
+    </g></g>
     <g class="k-think"><circle cx="54" cy="10" r="2.2"/><circle cx="60" cy="5" r="1.6"/><circle cx="48.5" cy="14" r="1.3"/></g>
     <g class="k-waves"><path d="M60 26 Q63 32 60 38"/><path d="M63.5 22 Q68 32 63.5 42"/></g>
     <g class="k-spark"><path d="M56 8 v6 M53 11 h6"/><path d="M8 8 v4 M6 10 h4"/></g>
@@ -63,17 +65,13 @@ export function createKip({ size = 32, mood = "idle", label = "" } = {}) {
 
 /** A static picture of Kip for places that take an image (chat avatars). */
 export function kipDataUrl() {
-  const still = SVG.replace('class="kip-svg"', 'xmlns="http://www.w3.org/2000/svg"')
-    .replace(/<g class="k-(think|waves|spark)">[\s\S]*?<\/g>/g, "")
-    .replace(/<text[\s\S]*?<\/text>/, "")
-    .replace(/<path class="k-(happy|shut)"[^>]*\/>/g, "")
-    .replace(/<path class="k-brow[^>]*\/>/g, "")
-    .replace(/<path class="k-mouth (grin|flat)"[^>]*\/>|<ellipse class="k-mouth oh"[^>]*\/>/g, "")
-    .replace('class="k-shadow"', 'fill="#12304a" opacity=".12"')
-    .replace('class="k-shine"', 'fill="#fff" opacity=".22"')
-    .replace(/class="k-open"/g, 'fill="#fff"')
-    .replace(/class="k-cheek"/g, 'fill="#ee7b5b" opacity=".75"')
-    .replace('class="k-mouth smile"', 'fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"');
+  const still = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+    <defs><linearGradient id="g" x1="0.15" y1="0.05" x2="0.85" y2="1"><stop offset="0" stop-color="#9be6d8"/><stop offset="0.55" stop-color="#54c4b1"/><stop offset="1" stop-color="#34a693"/></linearGradient>
+    <radialGradient id="h" cx="0.35" cy="0.25" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <path d="${BODY}" fill="url(#g)"/><path d="${BODY}" fill="url(#h)"/>
+    <g transform="translate(35 32) scale(1.22) translate(-35 -32)"><ellipse cx="29" cy="29.5" rx="2.7" ry="3.5" fill="#12304a"/><ellipse cx="41" cy="29.5" rx="2.7" ry="3.5" fill="#12304a"/>
+    <circle cx="30" cy="28" r="1" fill="#fff"/><circle cx="42" cy="28" r="1" fill="#fff"/>
+    <path d="M32.2 36.6 Q35 39.4 37.8 36.6" fill="none" stroke="#12304a" stroke-width="1.8" stroke-linecap="round"/></g></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(still.replace(/\s+/g, " ").trim())}`;
 }
 

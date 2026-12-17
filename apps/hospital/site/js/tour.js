@@ -57,7 +57,7 @@ export function startTour() {
       </div>
     </div>`;
   document.body.append(root);
-  const kip = createKip({ size: 46, mood: "wave" });
+  const kip = createKip({ size: 58, mood: "wave" });
   root.querySelector(".tour-kip").append(kip);
   state = { root, kip, i: -1, busy: false };
   root.querySelector('[data-t="next"]').addEventListener("click", () => move(1));
@@ -162,7 +162,7 @@ export function offerTour() {
   card.setAttribute("role", "dialog");
   card.setAttribute("aria-label", "Guided tour");
   card.innerHTML = `<span class="offer-kip"></span><div><strong>Hi, I'm Kip</strong><p>Want me to show you around? It takes two minutes.</p></div><button class="btn sm primary" type="button" data-o="start">Show me</button><button class="btn sm ghost" type="button" data-o="no">Not now</button>`;
-  card.querySelector(".offer-kip").append(createKip({ size: 40, mood: "wave" }));
+  card.querySelector(".offer-kip").append(createKip({ size: 52, mood: "wave" }));
   const close = (start) => {
     try { localStorage.setItem("mirror.tour", "offered"); } catch {}
     card.classList.add("leaving");

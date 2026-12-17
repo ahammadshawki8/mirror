@@ -20,7 +20,7 @@ export class AssistantMount {
 
   static async start() {
     const status = document.querySelector("#assistant-status");
-    const kip = createKip({ size: 30, mood: "idle" });
+    const kip = createKip({ size: 38, mood: "idle" });
     AssistantMount.kip = kip;
     document.querySelector("#dock-kip")?.replaceChildren(kip);
     document.querySelector("#agent-app")?.style.setProperty("--kip-img", `url("${kipDataUrl()}")`);

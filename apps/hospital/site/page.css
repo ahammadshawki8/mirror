@@ -551,30 +551,30 @@ html.intro-out .app { animation: app-in 900ms 150ms var(--ease) backwards; }
 /* ---------- Kip, the assistant ---------- */
 .kip { --lx: 0px; --ly: 0px; display: inline-block; width: var(--kip); height: var(--kip); flex: none; line-height: 0; }
 .kip-svg { width: 100%; height: 100%; overflow: visible; }
-.kip .k-shadow { fill: var(--navy); opacity: 0.12; }
-.kip .k-shine { fill: #fff; opacity: 0.22; }
+.kip .k-ground { fill: var(--navy); opacity: 0.1; transform-box: fill-box; transform-origin: center; animation: kip-ground 3.6s ease-in-out infinite; }
+@keyframes kip-ground { 50% { transform: scaleX(0.92); opacity: 0.07; } }
 .kip .k-bob { transform-box: fill-box; transform-origin: 50% 100%; animation: kip-breathe 3.6s ease-in-out infinite; }
-@keyframes kip-breathe { 50% { transform: translateY(-1px) scale(1.015, 0.985); } }
+@keyframes kip-breathe { 50% { transform: translateY(-1.2px) scale(1.012, 0.988); } }
 .kip .k-face { transform: translate(var(--lx), var(--ly)); transition: transform 380ms var(--spring); }
-.kip .k-open { fill: #fff; transform-box: fill-box; transform-origin: center; animation: kip-blink 5.2s infinite; transition: transform 260ms var(--spring); }
-.kip .k-eye.r .k-open { animation-delay: 40ms; }
-@keyframes kip-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(0.1); } }
-.kip .k-happy, .kip .k-shut { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; opacity: 0; transition: opacity 160ms; }
-.kip .k-brow { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; opacity: 0; transition: opacity 160ms; }
-.kip .k-cheek { fill: var(--coral); opacity: 0.75; }
+.kip .k-open { fill: var(--navy); }
+.kip .k-glint { fill: #fff; }
+.kip .k-lid { transform-box: fill-box; transform-origin: center; animation: kip-blink 5.2s infinite; transition: transform 260ms var(--spring), opacity 160ms; }
+.kip .k-eye.r .k-lid { animation-delay: 40ms; }
+@keyframes kip-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(0.12); } }
+.kip .k-happy, .kip .k-shut { fill: none; stroke: var(--navy); stroke-width: 1.9; stroke-linecap: round; opacity: 0; transition: opacity 160ms; }
+.kip .k-brow { fill: none; stroke: var(--navy); stroke-width: 1.6; stroke-linecap: round; opacity: 0; transition: opacity 160ms; }
 .kip .k-mouth { opacity: 0; transition: opacity 160ms; }
-.kip .k-mouth.smile, .kip .k-mouth.flat { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
-.kip .k-mouth.grin { fill: #fff; }
-.kip .k-mouth.oh { fill: #fff; }
+.kip .k-mouth.smile, .kip .k-mouth.flat { fill: none; stroke: var(--navy); stroke-width: 1.8; stroke-linecap: round; }
+.kip .k-mouth.grin, .kip .k-mouth.oh { fill: var(--navy); }
 .kip .k-think, .kip .k-waves, .kip .k-spark, .kip .k-z { opacity: 0; transition: opacity 200ms; }
 .kip .k-think circle { fill: var(--teal); }
-.kip .k-waves path, .kip .k-spark path { fill: none; stroke: var(--coral); stroke-width: 2; stroke-linecap: round; }
+.kip .k-waves path, .kip .k-spark path { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round; }
 .kip .k-z { font: 700 11px var(--font); fill: var(--ink-3); }
 
 /* idle and point: open eyes, small smile */
 .kip:is([data-mood="idle"], [data-mood="point"]) .k-mouth.smile { opacity: 1; }
 /* happy and wave: arched eyes, open grin */
-.kip:is([data-mood="happy"], [data-mood="wave"]) .k-open { opacity: 0; }
+.kip:is([data-mood="happy"], [data-mood="wave"]) .k-lid { opacity: 0; }
 .kip:is([data-mood="happy"], [data-mood="wave"]) .k-happy { opacity: 1; }
 .kip:is([data-mood="happy"], [data-mood="wave"]) .k-mouth.grin { opacity: 1; }
 .kip[data-mood="happy"] .k-bob { animation: kip-hop 900ms var(--spring) 2; }
@@ -591,7 +591,7 @@ html.intro-out .app { animation: app-in 900ms 150ms var(--ease) backwards; }
 .kip[data-mood="thinking"] .k-think circle:nth-child(2) { animation-delay: 0.2s; } .kip[data-mood="thinking"] .k-think circle:nth-child(3) { animation-delay: 0.4s; }
 @keyframes kip-dots { 50% { opacity: 0.25; } }
 /* listening: wide eyes, small round mouth, sound waves */
-.kip[data-mood="listening"] .k-open { transform: scale(1.15); animation: none; }
+.kip[data-mood="listening"] .k-lid { transform: scale(1.12); animation: none; }
 .kip[data-mood="listening"] .k-mouth.oh { opacity: 1; }
 .kip[data-mood="listening"] .k-waves { opacity: 1; }
 .kip[data-mood="listening"] .k-waves path { animation: kip-dots 1s ease-in-out infinite; }
@@ -601,11 +601,11 @@ html.intro-out .app { animation: app-in 900ms 150ms var(--ease) backwards; }
 .kip[data-mood="concerned"] .k-mouth.flat { opacity: 1; }
 .kip[data-mood="concerned"] .k-bob { animation: none; transform: rotate(-5deg); transition: transform 400ms var(--spring); }
 /* surprised: tall eyes, round mouth */
-.kip[data-mood="surprised"] .k-open { transform: scale(1.2, 1.25); animation: none; }
+.kip[data-mood="surprised"] .k-lid { transform: scale(1.18, 1.25); animation: none; }
 .kip[data-mood="surprised"] .k-mouth.oh { opacity: 1; }
 .kip[data-mood="surprised"] .k-bob { animation: kip-hop 600ms var(--spring) 1; }
 /* sleep: closed eyes, z */
-.kip[data-mood="sleep"] .k-open { opacity: 0; }
+.kip[data-mood="sleep"] .k-lid { opacity: 0; }
 .kip[data-mood="sleep"] .k-shut { opacity: 1; }
 .kip[data-mood="sleep"] .k-mouth.flat { opacity: 1; }
 .kip[data-mood="sleep"] .k-z { opacity: 1; animation: kip-dots 2s ease-in-out infinite; }
@@ -613,8 +613,8 @@ html.intro-out .app { animation: app-in 900ms 150ms var(--ease) backwards; }
 
 .dock-head h2 { gap: 8px; }
 .dock-kip { display: inline-flex; margin-right: 2px; }
-#agent-app .ns-msg.bot { position: relative; padding-left: 34px; min-height: 26px; }
-#agent-app .ns-msg.bot::before { content: ""; position: absolute; left: 0; top: 0; width: 24px; height: 24px; background: var(--kip-img) center / contain no-repeat; }
-#agent-app .ns-msg.bot.dock-notice { margin-left: 34px; padding-left: 12px; }
-#agent-app .ns-msg.bot.dock-notice::before { left: -34px; top: 0; }
+#agent-app .ns-msg.bot { position: relative; padding-left: 40px; min-height: 30px; }
+#agent-app .ns-msg.bot::before { content: ""; position: absolute; left: 0; top: -2px; width: 30px; height: 30px; background: var(--kip-img) center / contain no-repeat; }
+#agent-app .ns-msg.bot.dock-notice { margin-left: 40px; padding-left: 12px; }
+#agent-app .ns-msg.bot.dock-notice::before { left: -40px; top: 0; }
 .offer-kip { display: inline-flex; }
