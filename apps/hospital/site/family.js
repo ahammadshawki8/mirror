@@ -13,6 +13,7 @@ const T = {
     steps: ["Registered", "Swap found", "All hospitals confirmed"],
     privacy: "The donor's tissue type never left {hospital}. Other hospitals only ever saw a code and a yes or no.",
     since: "Registered on {date}",
+    surgery: "Planned surgery day: {date}",
     legal: "Research prototype. Fictional hospital, synthetic patients.",
   },
   ar: {
@@ -25,6 +26,7 @@ const T = {
     steps: ["تم التسجيل", "وُجد تبادل", "أكّدت كل المستشفيات"],
     privacy: "لم تغادر بيانات أنسجة المتبرع {hospital}. لم ترَ المستشفيات الأخرى سوى رمز وإجابة بنعم أو لا.",
     since: "تاريخ التسجيل {date}",
+    surgery: "موعد العملية المخطط: {date}",
     legal: "نموذج بحثي. مستشفى خيالي ومرضى افتراضيون.",
   },
   pt: {
@@ -37,6 +39,7 @@ const T = {
     steps: ["Registado", "Troca encontrada", "Todos os hospitais confirmaram"],
     privacy: "O tipo de tecido do dador ficou sempre em {hospital}. Os outros hospitais só viram um código e um sim ou não.",
     since: "Registado em {date}",
+    surgery: "Dia previsto da cirurgia: {date}",
     legal: "Protótipo de investigação. Hospital fictício, doentes sintéticos.",
   },
   bn: {
@@ -49,6 +52,7 @@ const T = {
     steps: ["নিবন্ধিত", "বিনিময় পাওয়া গেছে", "সব হাসপাতাল নিশ্চিত করেছে"],
     privacy: "দাতার টিস্যুর ধরন কখনো {hospital}-এর বাইরে যায়নি। অন্য হাসপাতালগুলো শুধু একটি কোড আর হ্যাঁ বা না দেখেছে।",
     since: "নিবন্ধনের তারিখ {date}",
+    surgery: "পরিকল্পিত অস্ত্রোপচারের দিন: {date}",
     legal: "গবেষণা প্রোটোটাইপ। কাল্পনিক হাসপাতাল, কৃত্রিম রোগী।",
   },
 };
@@ -93,7 +97,10 @@ function render() {
   });
   $("#fam-steps").hidden = stage < 0;
   $("#fam-privacy").textContent = fill(t.privacy, vars);
-  $("#fam-since").textContent = fill(t.since, { date: new Intl.DateTimeFormat(lang, { dateStyle: "long" }).format(new Date(data.since)) });
+  const long = (d) => new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" }).format(new Date(d));
+  $("#fam-since").textContent = fill(t.since, { date: long(data.since) });
+  $("#fam-surgery").hidden = !data.loop?.surgeryDate;
+  if (data.loop?.surgeryDate) $("#fam-surgery").textContent = fill(t.surgery, { date: long(`${data.loop.surgeryDate}T00:00:00Z`) });
   kip.setMood({ waiting: "idle", proposed: "thinking", confirmed: "happy", withdrawn: "concerned" }[data.status] || "idle");
 }
 

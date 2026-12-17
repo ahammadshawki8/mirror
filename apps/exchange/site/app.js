@@ -15,6 +15,28 @@ const transplantsOf = (key) => {
 const policyTool = (h) => h.policyNetwork.split("/").pop();
 const dateFmt = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
+const dayFmt = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+/** The surgery plan for a committed loop: one day for every operation, and how each kidney travels. */
+function planBlock(schedule, onlyCode) {
+  const box = document.createElement("div");
+  box.className = "loop-plan";
+  if (!schedule.ok) {
+    box.innerHTML = `<p class="plan-day"></p>`;
+    box.querySelector("p").textContent = schedule.reason;
+    return box;
+  }
+  box.innerHTML = `<p class="plan-day"><svg class="icon"><use href="#i-check"/></svg><span></span></p><ul class="plan-trips"></ul>`;
+  box.querySelector(".plan-day span").textContent = `Surgery day ${dayFmt.format(new Date(`${schedule.date}T00:00:00Z`))}: every operation in the loop on the same day`;
+  box.querySelector(".plan-trips").replaceChildren(...schedule.transplants.filter((t) => !onlyCode || t.from === onlyCode || t.to === onlyCode).map((t) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<b></b><span></span>`;
+    li.querySelector("b").textContent = `${t.donor} to ${t.recipient}`;
+    li.querySelector("span").textContent = t.travel;
+    return li;
+  }));
+  return box;
+}
+
 class ExchangePage {
   constructor() {
     this.fed = null;
@@ -390,6 +412,7 @@ class ExchangePage {
       li.querySelector("span").textContent = a === "yes" ? "Confirmed" : a === "no" ? "Declined" : "Waiting";
       return li;
     }));
+    if (p.status === "committed" && p.schedule) card.append(planBlock(p.schedule));
     return card;
   }
 

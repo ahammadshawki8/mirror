@@ -119,7 +119,7 @@ export async function familyStatus(env, hospital, code) {
     try {
       const out = await exchangeFetch(env, `/api/proposals?hospital=${hospital.code}`);
       const p = (out.proposals || []).filter((x) => x.mine.includes(link.token)).sort((a, b) => (a.status === "committed" ? -1 : b.status === "committed" ? 1 : 0))[0];
-      if (p) loop = { status: p.status, size: p.size, hospitals: p.hospitals.length, confirmed: Object.values(p.answers).filter((v) => v === "yes").length };
+      if (p) loop = { status: p.status, size: p.size, hospitals: p.hospitals.length, confirmed: Object.values(p.answers).filter((v) => v === "yes").length, surgeryDate: p.schedule?.ok ? p.schedule.date : null };
     } catch {
       loop = null;
     }

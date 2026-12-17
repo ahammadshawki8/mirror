@@ -304,8 +304,8 @@ async function listProposals(env, hospital) {
   const { results } = await env.DB.prepare("SELECT data_json FROM proposals ORDER BY created_at DESC LIMIT 30").all();
   const now = new Date().toISOString();
   const all = results.map((r) => settle(JSON.parse(r.data_json), now));
-  if (hospital) return { proposals: all.filter((p) => p.participants.includes(hospital)).map((p) => viewFor(p, hospital, now)) };
-  return { proposals: all.map((p) => ({ id: p.id, round: p.round, loopKey: p.loopKey, size: p.members.length, hospitals: p.participants, answers: Object.fromEntries(p.participants.map((h) => [h, p.votes[h]?.vote || null])), deadline: p.deadline, createdAt: p.createdAt, ...statusAt(p, now) })) };
+  if (hospital) return { proposals: all.filter((p) => p.participants.includes(hospital)).map((p) => ({ ...viewFor(p, hospital, now), schedule: p.schedule || null })) };
+  return { proposals: all.map((p) => ({ id: p.id, round: p.round, loopKey: p.loopKey, size: p.members.length, hospitals: p.participants, answers: Object.fromEntries(p.participants.map((h) => [h, p.votes[h]?.vote || null])), deadline: p.deadline, createdAt: p.createdAt, schedule: p.schedule || null, ...statusAt(p, now) })) };
 }
 
 async function takeVote(env, id, envelope) {
@@ -315,7 +315,8 @@ async function takeVote(env, id, envelope) {
   if (!vote || vote.proposal !== id || vote.hospital !== h.code) return { ok: false, reason: "A vote must be signed by the hospital casting it." };
   const row = await env.DB.prepare("SELECT data_json FROM proposals WHERE id = ?").bind(id).first();
   if (!row) return { ok: false, reason: "Unknown proposal." };
-  const { proposal, result } = applyVote(JSON.parse(row.data_json), { hospital: h.code, vote: vote.vote, key: vote.key });
+  let { proposal, result } = applyVote(JSON.parse(row.data_json), { hospital: h.code, vote: vote.vote, key: vote.key });
+  if (proposal.status === "committed" && !proposal.schedule) proposal = { ...proposal, schedule: await schedule(env, fed, proposal) };
   await env.DB.prepare("UPDATE proposals SET status = ?, data_json = ? WHERE id = ?").bind(proposal.status, JSON.stringify(proposal), id).run();
   const okResults = ["recorded", "duplicate"];
   return { ok: okResults.includes(result), result, status: proposal.status, reason: okResults.includes(result) ? proposal.reason : result === "closed" ? `The loop is already ${proposal.status}: ${proposal.reason}.` : result === "conflict" ? "This hospital already answered differently. Answers are final." : "The vote was not accepted." };
@@ -335,4 +336,42 @@ async function readJson(request) {
   } catch {
     return {};
   }
+}
+
+// ---------- scheduling a committed loop ----------
+
+// Typical door-to-door hours for a kidney travelling between the federation's cities.
+const TRAVEL_HOURS = {
+  "Amman|Porto": 9, "Amman|Dhaka": 10, "Amman|Accra": 11,
+  "Porto|Dhaka": 17, "Porto|Accra": 9, "Dhaka|Accra": 19,
+};
+const hoursBetween = (a, b) => (a === b ? 0 : TRAVEL_HOURS[`${a}|${b}`] ?? TRAVEL_HOURS[`${b}|${a}`] ?? 14);
+
+/**
+ * Every surgery in a loop happens on the same day, so no donor gives after their own
+ * recipient has already received. The Exchange asks each hospital's own scheduling for
+ * its free theatre days and takes the earliest day they share; each kidney then travels
+ * from the donor's hospital to the recipient's, and must arrive well within the hours a
+ * kidney keeps (about 24 to 36 hours cold).
+ */
+async function schedule(env, fed, p) {
+  const from = new Date().toISOString().slice(0, 10);
+  const free = {};
+  try {
+    for (const code of p.participants) {
+      const { opened } = await call(fed, env, code, "availability", { round: p.round, proposal: p.id, from });
+      free[code] = new Set(opened.days);
+    }
+  } catch (error) {
+    return { ok: false, reason: `A hospital's schedule could not be read: ${error.message}` };
+  }
+  const shared = [...free[p.participants[0]]].filter((d) => p.participants.every((c) => free[c].has(d))).sort();
+  const city = Object.fromEntries(fed.hospitals.map((h) => [h.code, h.city]));
+  const transplants = p.members.map((m, i) => {
+    const to = p.members[(i + 1) % p.members.length];
+    const hours = hoursBetween(city[m.hospital], city[to.hospital]);
+    return { donor: m.token, recipient: to.token, from: m.hospital, to: to.hospital, travel: hours ? `kidney travels ${city[m.hospital]} to ${city[to.hospital]}, about ${hours} h` : `same hospital, ${city[m.hospital]}`, hours };
+  });
+  if (!shared.length) return { ok: false, reason: "The hospitals share no free theatre day in the next three weeks. The coordinators agree a day directly.", transplants };
+  return { ok: true, date: shared[0], options: shared.slice(0, 3), transplants, longestTravelHours: Math.max(...transplants.map((t) => t.hours)) };
 }

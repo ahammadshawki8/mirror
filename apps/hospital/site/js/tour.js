@@ -35,6 +35,7 @@ const STEPS = [
   { at: ".mirror-card", mood: "surprised", title: "The Mirror", text: "Once the values are in, the Mirror shows why this donor cannot give: blood groups at the top, and a red thread for each antibody that meets a donor antigen." },
   { at: ".verdict-bar", mood: "happy", title: "Step 3: register", text: "When every value checks out, Register lights up. You confirm before anything is saved." },
   { at: ".pool-grid", mood: "point", title: "Every pair, in one place", text: "Search and filter the pool, open a pair to see its Mirror, download a summary PDF, or withdraw it.", go: () => view("pool") },
+  { at: "#loops-list", mood: "point", title: "Loops from the Exchange", text: "When the MIRROR Exchange finds a loop that includes your pairs, it appears here. Your answer is final, and the loop goes ahead only if every hospital confirms.", go: () => view("loops"), pad: 6 },
   { at: ".zones", mood: "happy", title: "What leaves the hospital", text: "Only a pair token and a yes or no from a private check. That's the tour. When you're ready, start with New pair.", go: () => view("privacy") },
 ];
 

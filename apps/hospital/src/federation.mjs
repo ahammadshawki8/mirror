@@ -15,7 +15,7 @@ import {
 } from "../../../packages/psi-bridge/src/index.mjs";
 import { aboCompatible, virtualCrossmatch } from "../../../packages/mirror-hla/src/index.mjs";
 
-const STEP = /^\/api\/federation\/(recipients|donors|reblind|match|local|prescreen)$/;
+const STEP = /^\/api\/federation\/(recipients|donors|reblind|match|local|prescreen|availability)$/;
 
 export function isFederationPath(path) {
   return STEP.test(path);
@@ -123,6 +123,12 @@ export async function federationStep(env, hospital, path, body) {
     return seal(privateKey, me, { step, round, hospital: me, peer, edges });
   }
 
+  if (step === "availability") {
+    const days = theatreDays(hospital, request.from, 21);
+    await disclose(env, "MIRROR Exchange", "the days this hospital's transplant theatre is free", `to schedule ${request.proposal || "a loop"}`);
+    return seal(privateKey, me, { step, round, hospital: me, proposal: request.proposal, days });
+  }
+
   if (step === "prescreen") {
     const decision = prescreen(env, request.offer);
     await disclose(env, "MIRROR Exchange", "a yes or no on one offer, with the policy's reason", `round ${round}`);
@@ -149,4 +155,24 @@ export function prescreen(env, offer) {
     if (hit) return { accept: false, reason: rule.reason };
   }
   return { accept: true, reason: policy.acceptReason || "Within this hospital's donor criteria." };
+}
+
+/**
+ * The days this hospital's transplant theatre can take a paired surgery, from its own
+ * schedule. Here a stand-in for the hospital's scheduling system: weekdays, with some
+ * days already booked, the same answer for the same day every time.
+ */
+export function theatreDays(hospital, from, count) {
+  const start = new Date(`${String(from || new Date().toISOString()).slice(0, 10)}T00:00:00Z`);
+  const days = [];
+  for (let i = 3; i < count + 3; i++) {
+    const d = new Date(start.getTime() + i * 86400e3);
+    const wd = d.getUTCDay();
+    if (wd === 0 || wd === 6) continue;
+    const iso = d.toISOString().slice(0, 10);
+    let h = hospital.seed;
+    for (const c of iso) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    if (h % 10 < 6) days.push(iso);
+  }
+  return days;
 }

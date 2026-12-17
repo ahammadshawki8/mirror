@@ -10,7 +10,11 @@
   "scripts": {
     "vendor": "node tools/vendor.mjs",
     "test": "node --test packages/*/test/*.test.mjs",
-    "check": "node vendor/agentic-web/conformance/check_site.mjs"
+    "check": "node vendor/agentic-web/conformance/check_site.mjs",
+    "secrets": "node tools/secrets.mjs",
+    "build": "node tools/build-exchange.mjs && node tools/build-hospital.mjs a && node tools/build-hospital.mjs b && node tools/build-hospital.mjs c && node tools/build-hospital.mjs d",
+    "sim": "node tools/sim/simulate.mjs",
+    "matrix": "node tools/model-matrix.mjs"
   },
   "engines": {
     "node": ">=20"

@@ -266,7 +266,9 @@ async function withdrawPair(env, scope, token, body) {
 }
 
 async function listDisclosures(env, scope) {
-  const { results } = await env.DB.prepare("SELECT at, destination, fields, note FROM disclosures WHERE scope = ? ORDER BY at DESC LIMIT 50").bind(scope).all();
+  // This visitor's own disclosures, and the hospital's federation log (which carries no
+  // private data: only where something went and which kinds of fields).
+  const { results } = await env.DB.prepare("SELECT at, destination, fields, note FROM disclosures WHERE scope = ? OR scope = 'live' ORDER BY at DESC LIMIT 40").bind(scope).all();
   return { disclosures: results };
 }
 

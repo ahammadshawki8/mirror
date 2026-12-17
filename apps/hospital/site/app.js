@@ -23,6 +23,28 @@ const ago = (iso) => { const d = daysAgo(iso); return d === 0 ? "today" : d === 
 const escapeHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const aboBlocked = (p) => !ABO[p.donor.bloodGroup].includes(p.recipient.bloodGroup);
 
+const dayFmt = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+/** The surgery plan for a committed loop: one day for every operation, and how each kidney travels. */
+function planBlock(schedule, onlyCode) {
+  const box = document.createElement("div");
+  box.className = "loop-plan";
+  if (!schedule.ok) {
+    box.innerHTML = `<p class="plan-day"></p>`;
+    box.querySelector("p").textContent = schedule.reason;
+    return box;
+  }
+  box.innerHTML = `<p class="plan-day"><svg class="icon"><use href="#i-check"/></svg><span></span></p><ul class="plan-trips"></ul>`;
+  box.querySelector(".plan-day span").textContent = `Surgery day ${dayFmt.format(new Date(`${schedule.date}T00:00:00Z`))}: every operation in the loop on the same day`;
+  box.querySelector(".plan-trips").replaceChildren(...schedule.transplants.filter((t) => !onlyCode || t.from === onlyCode || t.to === onlyCode).map((t) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<b></b><span></span>`;
+    li.querySelector("b").textContent = `${t.donor} to ${t.recipient}`;
+    li.querySelector("span").textContent = t.travel;
+    return li;
+  }));
+  return box;
+}
+
 class DeskPage {
   constructor() {
     this.state = { hospital: null, mode: "demo", version: 0, pairs: [], today: "" };
@@ -215,6 +237,39 @@ class DeskPage {
     else w.addEventListener("click", () => this.withdraw(p));
   }
 
+  // ---------- what left this hospital ----------
+
+  async loadLog() {
+    try {
+      const out = await (await fetch("/api/disclosures", { credentials: "same-origin" })).json();
+      this.serverLog = out.disclosures || [];
+    } catch {
+      this.serverLog = [];
+    }
+    this.renderLog();
+  }
+
+  renderLog() {
+    const box = $("#log");
+    if (!box) return;
+    const all = [...(this.modelLog || []), ...(this.serverLog || [])].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 40);
+    if (!all.length) {
+      box.innerHTML = `<li class="log-empty">Nothing has left this hospital yet. Matching rounds and Kip's reads appear here.</li>`;
+      return;
+    }
+    const fmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    box.replaceChildren(...all.map((d, i) => {
+      const li = document.createElement("li");
+      if (d.model) li.className = "model";
+      li.style.animationDelay = `${Math.min(i, 10) * 30}ms`;
+      li.innerHTML = `<strong></strong><span></span><time></time>`;
+      li.querySelector("strong").textContent = d.destination;
+      li.querySelector("span").textContent = d.fields;
+      li.querySelector("time").textContent = `${fmt.format(new Date(d.at))}${d.note ? `, ${d.note}` : ""}`;
+      return li;
+    }));
+  }
+
   // ---------- loops proposed by the Exchange ----------
 
   async loadProposals() {
@@ -276,6 +331,7 @@ class DeskPage {
     const data = this.proposals || { proposals: [] };
     const waiting = (data.proposals || []).filter((p) => p.status === "open" && !p.myVote).length;
     $("#loops-dot").hidden = !waiting;
+    $("#loops-title").textContent = waiting ? `${waiting === 1 ? "A loop is" : `${waiting} loops are`} waiting for your answer` : "Loops from the Exchange";
     if (!data.ok && data.reason) {
       box.innerHTML = `<div class="loops-empty"><p class="drop-title"></p></div>`;
       box.querySelector("p").textContent = data.reason;
@@ -334,7 +390,10 @@ class DeskPage {
     );
     const note = card.querySelector(".loop-note");
     const actions = card.querySelector(".loop-actions");
-    if (p.status === "committed") note.textContent = "Every hospital confirmed. The transplant teams plan the surgeries next.";
+    if (p.status === "committed") {
+      note.textContent = "Every hospital confirmed.";
+      if (p.schedule) card.querySelector(".loop-mine").after(planBlock(p.schedule, this.state.hospital.code));
+    }
     else if (p.status === "released") note.textContent = `Released: ${p.reason}. The pairs return to the pool.`;
     else if (p.local?.state === "unknown") note.textContent = `Your answer ${p.local.vote} was sent, but the Exchange did not reply. Sending it again cannot count twice.`;
     else if (p.myVote) note.textContent = `You answered ${p.myVote}. Answer by ${hours} h ${mins} min for the others.`;
@@ -397,6 +456,8 @@ class DeskPage {
     const text = this.redactedReport();
     this.lastSeen = text;
     renderTagged($("#seen"), text);
+    this.modelLog = [{ at: new Date().toISOString(), destination: "Your AI model, from this browser", fields: "the report text with names replaced", note: "when Kip read the report", model: true }, ...(this.modelLog || [])];
+    this.renderLog();
     this.setDocView("assistant");
     setStatus("waits", "s-half", "Kip is reading");
     return { ok: true, report: text, note: "Names were replaced with [RECIPIENT], [DONOR] or [FAMILY NAME] on this page." };
@@ -818,6 +879,7 @@ function go(view) {
   if (active) $(".nav-ink").style.transform = `translateY(${active.offsetTop}px)`;
   $("#crumb").textContent = VIEWS[view];
   if (view === "loops" && App.page) App.page.loadProposals();
+  if (view === "privacy" && App.page) App.page.loadLog();
 }
 
 const glyph = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -924,6 +986,7 @@ if (typeof window !== "undefined") {
   $("#view-intake").addEventListener("input", updateSteps);
   $("#start-tour").addEventListener("click", startTour);
   $("#refresh-loops").addEventListener("click", () => page.loadProposals());
+  $("#refresh-log").addEventListener("click", () => page.loadLog());
   $("#loops-list").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-vote]");
     if (!b) return;

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T07:24:35.102Z",
+  "rows": [
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b",
+      "pass": 4,
+      "total": 4,
+      "seconds": 96,
+      "notes": []
+    },
+    {
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "pass": 2,
+      "total": 4,
+      "seconds": 109,
+      "notes": [
+        "style 1: tool call validation failed: attempted to call tool '-br' which was not in reque",
+        "style 2: tool call validation failed: attempted to call tool 'website_read_intake Verify'"
+      ]
+    },
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "pass": 4,
+      "total": 4,
+      "seconds": 84,
+      "notes": []
+    }
+  ]
+}

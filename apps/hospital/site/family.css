@@ -26,3 +26,4 @@ body.family { min-height: 100vh; background: var(--canvas); font-family: var(--f
 .fam-legal { text-align: center; }
 [dir="rtl"] .fam-msg, [dir="rtl"] .fam-card h1 { line-height: 1.6; }
 @media (prefers-reduced-motion: reduce) { .fam-card, .fam-steps li.now::before { animation: none; } }
+.fam-surgery { font-size: 1.05rem; font-weight: 600; color: var(--navy); padding: 12px 14px; border-radius: 12px; background: var(--subtle); }
