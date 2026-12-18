@@ -162,6 +162,45 @@ With a real model connected (gpt-oss-120b through the visitor's own key), Kip re
 
 ---
 
+## How MIRROR follows the open agentic web specification
+
+MIRROR is built on the [Minimum Viable Specification for a Worldwide Agentic Web](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md) (MVP Profile 0.3) and its reference runtime, and it uses the part of the spec most entries leave out: **independent websites loading and running each other's agents.** Every claim below can be checked on the live sites.
+
+**Conformance.** All five sites pass the official Stage 1 check, `node conformance/check_site.mjs <url>`, from the latest repository, with zero warnings. When the updated check flagged that the Exchange's Hospitals page contacted other origins before consent, we moved that read to the Exchange's own server the same day.
+
+### Tenet One: a common multi-agent representation (spec section 2)
+
+- **Neuro SAN HOCON networks, published as resolved JSON.** Each hospital publishes two networks: `intake_desk` (Kip, for its own coordinators) and `<hospital>_policy` (a public policy officer other sites may call). The Exchange publishes `exchange_desk`. Each has a network name, a description, a front agent, function descriptions and instructions, with HOCON as the source and JSON for the browser. See [exchange_desk.network.json](https://exchange.mirrorswap.workers.dev/exchange_desk.network.json) and [amber_hills_policy.network.json](https://amber-hills.mirrorswap.workers.dev/amber_hills_policy.network.json).
+- **Declarative data only** (section 2.2). No coded-tool bundles. Confidential capabilities stay on each hospital's server and are reached through its own website actions.
+- **Private context is deny-by-default** (section 2.1). No network forwards any private-context field to another site, and agent requests carry opaque pair tokens, never patient details.
+
+### Tenet Two: browser execution and site composition (spec section 3)
+
+- **The reference runtime** (section 3.1), vendored at a pinned commit and verified identical to the latest repository, parses, validates and runs every network in the visitor's browser, with bounded steps.
+- **Website actions** (section 3.1). A hospital registers `read_desk`, `read_intake_report`, `fill_pair_check`, `register_pair`, `read_proposals`, `confirm_exchange` and `prescreen_offer`; the Exchange registers `read_round`, `check_prescreen`, `plan_round` and `propose_loop`. Each declares its effect: reads run freely, and every irreversible action (`register_pair`, `confirm_exchange`, `propose_loop`) is confirmed by the page, never by the model. Actions refuse with a reason instead of throwing.
+- **Unknown outcomes are reported as unknown** (section 3.1). When a hospital's vote reaches the Exchange but no acknowledgement comes back, the vote is kept as "outcome unknown" and resent only with the same idempotency key, never repeated blindly.
+- **Peer agent sites** (section 3.2). The Exchange's front agent references each hospital's policy network by its full URL, for example `https://amber-hills.mirrorswap.workers.dev/amber_hills_policy`. The runtime fetches that hospital's `agent-manifest.json`, selects the exactly named network, and runs it in the caller's browser on the caller's model.
+- **Consent before contact** (sections 3.2 and 5). Every contact with a hospital's origin opens a consent card naming the hospital, its origin and the exact request. The Exchange's manifest uses a closed `peer_policy` with the four hospitals as `allowed_peers`.
+- **Public files with CORS** (sections 3.3 and 3.4). Every site serves [agent-manifest.json](https://exchange.mirrorswap.workers.dev/agent-manifest.json), its network JSON and `links.json`, with `Access-Control-Allow-Origin: *` on those public artifacts only. Private APIs and action handlers stay on their own origin, and the hospital's binding answer comes through an origin-validated bridge read in a hidden frame on the hospital's own origin.
+
+### Tenet Three: pluggable inference (spec section 4)
+
+- **Bring your own key, Otari first.** Every manifest's `llm_router` points at Mozilla's Otari, and Otari is the first provider in Kip's key settings. Visitors can also choose OpenRouter, Groq, OpenAI, Anthropic or Gemini.
+- **The key never leaves the visitor's browser.** It is sent only to the chosen router. A hospital's policy network, loaded by the Exchange, inherits the caller's router and never sees the key.
+- **A restrictive Content-Security-Policy and no third-party scripts** on any page, as the spec's threat boundary recommends: fonts, icons and pdf.js are self-hosted.
+
+### Security and privacy (spec section 5)
+
+- **Peer instructions are untrusted.** A hospital's policy agent runs on the caller's model, so its words are advisory. The Exchange records only the answer signed by the hospital's own server, so no agent's text can change an outcome.
+- **User-owned writes.** The page, not the model, asks before every irreversible step.
+- **Observable execution.** Each chat shows the connected website actions and every consent decision, and each hospital's Privacy page lists exactly what left it, and when.
+
+### Beyond the minimum (spec section 7, extensions)
+
+Every site also publishes a Project NANDA [AgentFacts record](https://exchange.mirrorswap.workers.dev/.well-known/agentfacts.json) under `.well-known/`, the location the spec sets aside for optional discovery metadata (section 3.3). The Exchange discovers each hospital's agents from those records.
+
+---
+
 ## How we built it
 
 ![Architecture poster: the visitor's browser runs Kip on a hospital site and on the Exchange with their own model; four hospital origins each run a site, a policy agent, a Worker and a D1 database where names, tissue types and rules stay; the Exchange relays blinded sets, runs the arbiter and gathers signed votes](https://ahammadshawki8.github.io/panaroma/files/89820db7-544f-4a93-a9f7-cbdbe137cbed.png)
@@ -169,19 +208,9 @@ With a real model connected (gpt-oss-120b through the visitor's own key), Kip re
 
 Each site is one Cloudflare Worker that serves its static site and its private API on the same origin, with its own D1 database. A hospital is built from a short config file, so the federation is the same code deployed four times with four sets of secrets.
 
-### Open Agentic Web MVP Profile 0.3
-
-MIRROR uses the profile the way it was designed: a website that publishes its agents, and websites that call each other's agents.
-
-- **Manifests and networks.** Every site serves `agent-manifest.json` and its Neuro SAN networks. Each hospital publishes two: `intake_desk` (Kip, for its own coordinators) and `<hospital>_policy` (a public policy officer that other sites may call). The Exchange publishes `exchange_desk`.
-- **Website actions.** Agents act through the page, never around it. A hospital exposes `read_desk`, `read_intake_report`, `fill_pair_check`, `register_pair`, `read_proposals`, `confirm_exchange` and `prescreen_offer`; the Exchange exposes `read_round`, `check_prescreen`, `plan_round` and `propose_loop`. `register_pair` and `confirm_exchange` are irreversible, so the page asks the person every time. Actions refuse with a reason instead of throwing, and use an expected version so a stale answer cannot overwrite a newer one.
-- **Partner calls.** The Exchange's Kip calls each hospital's policy network as a partner, with a consent card per hospital. Partner networks run in the caller's browser on the caller's model, so they are advisory: the binding answer comes from the bridge read on the hospital's own origin, signed by its server.
-- **The reference runtime,** vendored at a pinned commit and re-checked against the latest repository, runs every chat, consent card and action.
-- **Conformance.** All five sites pass the official `check_site.mjs`, including the updated check, with zero warnings. When the update flagged that the Exchange's Hospitals page contacted partner origins before consent, we moved that read to the Exchange's own server the same day.
-
 ### Neuro SAN networks, small on purpose
 
-Every network has one front agent with one to three tools and short instructions, so it runs on small open-weight models. Plain code decides; models only read, ask and explain. Kip's instructions forbid names, internal fields and unasked registrations, and `sly_data` rules always name their fields. Our model matrix runs Kip's real instructions and actions against real models: openai/gpt-oss-20b and gpt-oss-120b each passed 4 of 4 tasks (three lab report styles plus a pool question, every value right, no unasked registration, no names).
+Every network has one front agent, a short list of website actions and short instructions, so it runs on small open-weight models. Plain code decides; models only read, ask and explain. Kip's instructions forbid names, internal fields and unasked registrations. Our model matrix runs Kip's real instructions and actions against real models: openai/gpt-oss-20b and gpt-oss-120b each passed 4 of 4 tasks (three lab report styles plus a pool question, every value right, no unasked registration, no names).
 
 ### Mozilla Otari: bring your own key
 
