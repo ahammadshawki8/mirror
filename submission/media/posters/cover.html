@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="poster.css"><link rel="stylesheet" href="kip.css">
+<style>
+  :root { --spring: ease; }
+  .kip *, .kip { animation: none !important; transition: none !important; }
+  html, body { width: 1800px; height: 1200px; }
+  body { background: radial-gradient(1200px 900px at 72% 40%, #1a4466 0%, #12304a 45%, #0d2236 100%); color: #fff; padding: 0; overflow: hidden; }
+  body::after { display: none; }
+  .ring { position: absolute; left: 980px; top: 150px; width: 700px; height: 700px; }
+  .left { position: absolute; left: 120px; top: 230px; width: 860px; }
+  .mark { display: flex; align-items: center; gap: 26px; }
+  .mark img { width: 120px; height: 120px; border-radius: 26px; }
+  .mark span { font-size: 104px; font-weight: 700; letter-spacing: .1em; }
+  .tag { margin-top: 44px; font-size: 62px; font-weight: 300; line-height: 1.12; color: #fff; }
+  .tag b { font-weight: 600; color: #ffb39c; }
+  .pitch { margin-top: 34px; font-size: 27px; line-height: 1.45; color: #c9d6e2; max-width: 800px; }
+  .foot { position: absolute; left: 120px; right: 120px; bottom: 70px; display: flex; align-items: center; justify-content: space-between; color: #c9d6e2; font-size: 21px; }
+  .logos { display: flex; gap: 14px; align-items: center; }
+  .tile { background: #fff; border-radius: 12px; height: 62px; padding: 0 18px; display: flex; align-items: center; gap: 10px; color: var(--navy); font-weight: 700; font-size: 21px; }
+  .tile small { display: block; font-size: 12px; font-weight: 500; color: var(--ink2); line-height: 1; }
+  .city { font-size: 21px; font-weight: 600; fill: #e9eff4; }
+  .kipbox { position: absolute; left: 1235px; top: 405px; }
+</style></head><body>
+<svg class="ring" viewBox="0 0 700 700">
+  <circle cx="350" cy="350" r="250" fill="none" stroke="#2a4f72" stroke-width="2" stroke-dasharray="3 9"/>
+  <g stroke-width="5" fill="none" stroke-linecap="round" opacity=".95">
+    <path d="M350 100 Q470 250 600 350" stroke="#1f8577"/>
+    <path d="M600 350 Q470 460 350 600" stroke="#1f8577"/>
+    <path d="M350 600 Q240 470 100 350" stroke="#ee7b5b"/>
+    <path d="M100 350 Q240 240 350 100" stroke="#1f8577"/>
+    <path d="M350 100 Q330 350 350 600" stroke="#3fb39f" opacity=".55"/>
+  </g>
+  <g>
+    <circle cx="350" cy="100" r="20" fill="#c98a2b"/><circle cx="600" cy="350" r="20" fill="#2f6fb0"/>
+    <circle cx="350" cy="600" r="20" fill="#c2577a"/><circle cx="100" cy="350" r="20" fill="#2f8a4e"/>
+  </g>
+  <text class="city" x="350" y="60" text-anchor="middle">Amman</text>
+  <text class="city" x="640" y="357" text-anchor="start">Porto</text>
+  <text class="city" x="350" y="655" text-anchor="middle">Dhaka</text>
+  <text class="city" x="60" y="357" text-anchor="end">Accra</text>
+</svg>
+<div class="kipbox" id="kip"></div>
+<div class="left">
+  <div class="mark"><img src="logo.svg" alt=""><span>MIRROR</span></div>
+  <div class="tag">Where Every Match<br><b>Finds Its Way.</b></div>
+  <div class="pitch">Hospital agents coordinate donor acceptance and surgery logistics, while privacy-preserving matching connects kidney exchanges across hospitals, helping patients find a path to transplant.</div>
+</div>
+<div class="foot">
+  <span>Five open agentic websites, four hospitals, one swap</span>
+  <div class="logos">
+    <div class="tile"><img src="cognizant.svg" style="height:26px" alt="Cognizant"></div>
+    <div class="tile"><img src="otari-icon.svg" style="height:34px" alt=""><span>Otari<small>by Mozilla.ai</small></span></div>
+    <div class="tile"><img src="nanda-mark.png" style="height:32px" alt=""><span>Project<small>NANDA</small></span></div>
+  </div>
+</div>
+<script src="kip.js"></script>
+<script>document.getElementById("kip").append(createKip({ size: 190, mood: "happy" }));</script>
+</body></html>

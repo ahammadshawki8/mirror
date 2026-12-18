@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="poster.css">
+<style>
+  html, body { width: 1800px; height: 1200px; }
+  body { padding: 0; }
+  body::after { right: -300px; bottom: -380px; }
+  .top { position: absolute; left: 120px; right: 120px; top: 62px; display: flex; align-items: flex-start; justify-content: space-between; gap: 40px; }
+  .n { font-size: 20px; font-weight: 600; color: var(--teal); margin-bottom: 10px; }
+  h1 { font-size: 50px; max-width: 1300px; }
+  .sub { margin-top: 10px; font-size: 25px; max-width: 1350px; }
+  .brand { position: static; flex: none; font-size: 19px; }
+  .brand img { width: 40px; height: 40px; }
+  .win { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); border-radius: 16px; overflow: hidden; background: #fff;
+    box-shadow: 0 30px 70px rgba(18,48,74,.16), 0 4px 14px rgba(18,48,74,.08); border: 1px solid #dfe6e8; }
+  .bar { height: 42px; background: #eef2f3; display: flex; align-items: center; gap: 9px; padding: 0 18px; border-bottom: 1px solid #dfe6e8; position: relative; }
+  .bar i { width: 13px; height: 13px; border-radius: 50%; display: block; }
+  .url { position: absolute; left: 50%; transform: translateX(-50%); font-size: 16px; color: var(--ink2); background: #fff; padding: 4px 22px; border-radius: 8px; }
+  .win img { display: block; }
+</style></head><body>
+<div class="top">
+  <div><div class="n" id="n"></div><h1 id="t"></h1><div class="sub" id="s"></div></div>
+  <div class="brand"><img src="logo.svg" alt="">MIRROR</div>
+</div>
+<div class="win" id="w"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="url" id="u"></span></div><img id="img" alt=""></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.getElementById("n").textContent = q.get("n") || "";
+  document.getElementById("t").textContent = q.get("t");
+  document.getElementById("s").textContent = q.get("s") || "";
+  document.getElementById("u").textContent = q.get("u");
+  const img = document.getElementById("img");
+  const h = +(q.get("h") || 830);
+  img.style.height = h + "px";
+  img.src = "../shots/" + q.get("img");
+</script>
+</body></html>
