@@ -43,6 +43,21 @@ async function route(request, env, url) {
   if (method === "GET" && path === "/api/federation") {
     return json({ exchange: { name: fed.exchange.name, origin: fed.exchange.origin, publicKey: fed.exchange.publicKey }, hospitals: fed.hospitals.map(({ code, name, city, region, origin, accent, publicKey, policyNetwork }) => ({ code, name, city, region, origin, accent, publicKey, policyNetwork })) });
   }
+  // Discovery: the Exchange's server reads each hospital's AgentFacts record (Project NANDA's
+  // format), so the visitor's browser talks only to this origin until it agrees to a partner call.
+  if (method === "GET" && path === "/api/agentfacts") {
+    const facts = await Promise.all(fed.hospitals.map(async (h) => {
+      const url = `${h.origin}/.well-known/agentfacts.json`;
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+        if (!res.ok) return { code: h.code, url, ok: false, reason: `HTTP ${res.status}` };
+        return { code: h.code, url, ok: true, facts: await res.json() };
+      } catch (e) {
+        return { code: h.code, url, ok: false, reason: e.message };
+      }
+    }));
+    return json({ fetchedAt: new Date().toISOString(), hospitals: facts });
+  }
   if (method === "GET" && path === "/api/rounds/latest") {
     const row = await env.DB.prepare("SELECT id FROM rounds ORDER BY created_at DESC LIMIT 1").first();
     return json(row ? await roundView(env, row.id) : { ok: false, reason: "No round has run yet." });

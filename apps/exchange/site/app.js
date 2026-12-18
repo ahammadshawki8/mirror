@@ -531,28 +531,32 @@ class ExchangePage {
     }));
   }
 
-  /** Discovers a hospital's agents from its AgentFacts record (Project NANDA's format), live from its own origin. */
+  /**
+   * Shows a hospital's agents from its AgentFacts record (Project NANDA's format). The Exchange's
+   * own server reads the records, so this page contacts no partner origin by itself.
+   */
   async loadFacts(h, el) {
     const text = el.querySelector(".h-facts-text");
-    const url = `${h.origin}/.well-known/agentfacts.json`;
     try {
-      const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const f = await res.json();
+      this.factsReq ??= fetch("/api/agentfacts", { cache: "no-store" }).then((r) => r.json());
+      const entry = (await this.factsReq).hospitals.find((x) => x.code === h.code);
+      if (!entry?.ok) throw new Error(entry?.reason || "no record");
+      const f = entry.facts;
       text.textContent = "";
       const name = document.createElement("code");
       name.textContent = f.agent_name;
       const skills = document.createElement("span");
       skills.textContent = ` ${f.skills.length} skills: ${f.skills.map((s) => s.id).join(", ")}. `;
       const link = document.createElement("a");
-      link.href = url;
+      link.href = entry.url;
       link.target = "_blank";
       link.rel = "noopener";
       link.textContent = "Open the record";
       text.append(name, skills, link);
       el.classList.add("ok");
     } catch (e) {
-      text.textContent = `Could not read ${url} (${e.message}).`;
+      this.factsReq = null;
+      text.textContent = `Could not read this hospital's AgentFacts (${e.message}).`;
       el.classList.add("bad");
     }
   }
