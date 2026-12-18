@@ -20,3 +20,4 @@ vendor/agentic-web/
 # Demo video production (footage, audio, renders, Remotion project)
 video/
 submission/*.zip
+Plan.md
