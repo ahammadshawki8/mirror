@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="poster.css"><link rel="stylesheet" href="kip.css">
+<style>
+  :root { --spring: ease; }
+  .kip *, .kip { animation: none !important; transition: none !important; }
+  .wrap { display: grid; grid-template-columns: 560px 1fr; gap: 70px; margin-top: 40px; align-items: center; }
+  .hero { display: grid; place-items: center; height: 560px; background: #fff; border-radius: 40px; border: 2px solid var(--line); position: relative; }
+  .hero .bubble { position: absolute; top: 44px; left: 40px; right: 40px; background: var(--navy); color: #fff; font-size: 25px; line-height: 1.35; padding: 18px 24px; border-radius: 18px; }
+  .hero .bubble::after { content: ""; position: absolute; bottom: -14px; left: 120px; border: 14px solid transparent; border-top-color: var(--navy); border-bottom: 0; }
+  .hero .k { margin-top: 120px; }
+  h1 { font-size: 72px; }
+  .lead { margin-top: 14px; font-size: 29px; line-height: 1.38; color: var(--ink2); max-width: 1000px; }
+  .does { margin-top: 34px; display: grid; gap: 22px; }
+  .does div { display: grid; grid-template-columns: 220px 1fr; gap: 20px; font-size: 26px; line-height: 1.35; }
+  .does b { color: var(--teal); font-weight: 600; }
+  .moods { position: absolute; left: 110px; right: 110px; bottom: 60px; display: flex; justify-content: space-between; border-top: 3px solid var(--line); padding-top: 26px; }
+  .moods div { display: flex; align-items: center; gap: 14px; font-size: 21px; color: var(--ink2); }
+</style></head><body>
+<div class="brand"><img src="logo.svg" alt="">MIRROR</div>
+<div class="wrap">
+  <div class="hero">
+    <div class="bubble">Hi, I'm Kip. I read lab reports with the names removed, and I never register a pair until you say yes.</div>
+    <div class="k" id="big"></div>
+  </div>
+  <div>
+    <h1>Meet Kip</h1>
+    <div class="lead">Kip is the AI agent that lives on every MIRROR website: a small kidney bean who does the paperwork, asks the other hospitals, and shows every step he takes.</div>
+    <div class="does">
+      <div><b>On a hospital site</b><span>Reads a messy lab report, fills the check form value by value, and answers questions about the waiting pairs</span></div>
+      <div><b>On the Exchange</b><span>Runs the round, asks each receiving hospital's own agent about a donor, re-plans around a no</span></div>
+      <div><b>In plain sight</b><span>Flies his own cursor across the page, so you watch every click before it happens</span></div>
+      <div><b>Never the boss</b><span>Runs on your own model and key. Code decides; you confirm</span></div>
+    </div>
+  </div>
+</div>
+<div class="moods" id="moods"></div>
+<script src="kip.js"></script>
+<script>
+  const big = createKip({ size: 300, mood: "wave" });
+  document.getElementById("big").append(big);
+  const M = [["thinking","reading a report"],["listening","listening to you"],["concerned","no model yet"],["point","showing the way"],["happy","pair registered"]];
+  const row = document.getElementById("moods");
+  for (const [m, t] of M) { const d = document.createElement("div"); d.append(createKip({ size: 74, mood: m })); d.append(t); row.append(d); }
+</script>
+</body></html>

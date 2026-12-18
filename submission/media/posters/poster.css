@@ -1,0 +1,32 @@
+@font-face { font-family: "Atk"; src: url("fonts/atkinson-hyperlegible-next-latin-200-normal.woff2"); font-weight: 200; }
+@font-face { font-family: "Atk"; src: url("fonts/atkinson-hyperlegible-next-latin-300-normal.woff2"); font-weight: 300; }
+@font-face { font-family: "Atk"; src: url("fonts/atkinson-hyperlegible-next-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "Atk"; src: url("fonts/atkinson-hyperlegible-next-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "Atk"; src: url("fonts/atkinson-hyperlegible-next-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: "Atk"; src: url("fonts/atkinson-hyperlegible-next-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "AtkMono"; src: url("fonts/atkinson-hyperlegible-mono-latin-500-normal.woff2"); font-weight: 500; }
+
+:root {
+  --navy: #12304a; --deep: #0d2236; --teal: #1f8577; --coral: #ee7b5b;
+  --cream: #fafbf9; --sage: #b9d3c8; --mist: #ecf1f2; --ink: #12273a; --ink2: #4d5d6c;
+  --line: #d7e0e3; --red: #c8413b; --blue: #3a74a8; --amber: #c4861c;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body {
+  font-family: "Atk", sans-serif; color: var(--ink); background: var(--cream);
+  padding: 84px 110px; position: relative; -webkit-font-smoothing: antialiased;
+}
+/* the sage wave in the corner, from the brand kit */
+body::after {
+  content: ""; position: absolute; right: -260px; bottom: -330px; width: 900px; height: 620px;
+  border-radius: 50%; background: var(--sage); opacity: .28; z-index: -1;
+}
+.brand { position: absolute; top: 72px; right: 110px; display: flex; align-items: center; gap: 14px;
+  font-weight: 700; letter-spacing: .14em; font-size: 22px; color: var(--navy); }
+.brand img { width: 46px; height: 46px; }
+h1 { font-size: 64px; font-weight: 600; line-height: 1.08; letter-spacing: -.015em; color: var(--navy); max-width: 1300px; }
+.sub { margin-top: 18px; font-size: 28px; color: var(--ink2); max-width: 1300px; line-height: 1.35; }
+.foot { position: absolute; left: 110px; bottom: 58px; font-size: 19px; color: var(--ink2); max-width: 1500px; line-height: 1.4; }
+.mono { font-family: "AtkMono", monospace; }
+.teal { color: var(--teal); } .coral { color: var(--coral); } .red { color: var(--red); }

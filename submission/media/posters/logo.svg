@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MIRROR">
+  <title>MIRROR</title>
+  <rect width="64" height="64" rx="14" fill="#ecf1f2"/>
+  <defs>
+    <clipPath id="l"><path d="M5 52 C9 34 16 25 24 25 C33 25 39 35 46 52 C38 46 31 44 24 44 C16 44 10 47 5 52 Z"/></clipPath>
+  </defs>
+  <path d="M5 52 C9 34 16 25 24 25 C33 25 39 35 46 52 C38 46 31 44 24 44 C16 44 10 47 5 52 Z" fill="#12304a"/>
+  <path d="M59 52 C55 34 48 25 40 25 C31 25 25 35 18 52 C26 46 33 44 40 44 C48 44 54 47 59 52 Z" fill="#1f8577"/>
+  <path d="M59 52 C55 34 48 25 40 25 C31 25 25 35 18 52 C26 46 33 44 40 44 C48 44 54 47 59 52 Z" fill="#ee7b5b" clip-path="url(#l)"/>
+  <circle cx="24" cy="15" r="6" fill="#12304a"/>
+  <circle cx="40" cy="15" r="6" fill="#1f8577"/>
+</svg>

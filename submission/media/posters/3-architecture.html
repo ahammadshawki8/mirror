@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="poster.css">
+<style>
+  body { padding: 0; }
+  .ttl { position: absolute; left: 110px; top: 58px; }
+  .ttl h1 { font-size: 50px; }
+  .ttl .sub { margin-top: 8px; font-size: 24px; }
+  .abs { position: absolute; }
+  .zone { border: 2px dashed #b8c6cc; border-radius: 22px; }
+  .zone > .zl { position: absolute; top: -16px; left: 24px; background: var(--cream); padding: 0 12px; font-size: 20px; font-weight: 600; color: var(--ink2); display: flex; align-items: center; gap: 10px; }
+  .card { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  .card h3 { font-size: 22px; font-weight: 600; color: var(--navy); display: flex; align-items: center; gap: 10px; }
+  .card p { margin-top: 6px; font-size: 16.5px; line-height: 1.35; color: var(--ink2); }
+  .ic { width: 34px; height: 34px; flex: none; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; margin-right: 4px; font-size: 14px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--mist); color: var(--teal); }
+  .chip img { height: 16px; }
+  .logo-tile { background: #fff; border-radius: 10px; padding: 6px 10px; display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--line); }
+  .hosp { width: 425px; }
+  .hosp .row { display: flex; gap: 14px; margin-top: 10px; }
+  .hosp .it { display: flex; align-items: center; gap: 7px; font-size: 15px; color: var(--ink); }
+  .hosp .it svg { width: 24px; height: 24px; }
+  .hosp .stay { margin-top: 10px; font-size: 14.5px; color: var(--teal); font-weight: 600; display: flex; gap: 6px; align-items: center; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  .ex { background: var(--navy); border-color: var(--navy); }
+  .ex h3 { color: #fff; }
+  .ex p { color: #c9d6e2; }
+  .ex .sec { margin-top: 14px; padding-top: 12px; border-top: 1px solid #2a4a68; display: flex; gap: 12px; align-items: flex-start; }
+  .ex .sec b { color: #fff; font-size: 18px; display: block; }
+  .ex .sec span { color: #c9d6e2; font-size: 15.5px; line-height: 1.35; }
+  .ex .sec svg { width: 30px; height: 30px; flex: none; margin-top: 2px; }
+  .lbl { position: absolute; font-size: 17px; font-weight: 600; line-height: 1.25; text-align: center; background: var(--cream); padding: 2px 8px; border-radius: 6px; }
+  .lbl small { display: block; font-weight: 400; font-size: 14.5px; color: var(--ink2); }
+  svg.wires { position: absolute; left: 0; top: 0; }
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-person" viewBox="0 0 32 32"><circle cx="16" cy="10" r="6" fill="#12304a"/><path d="M4 30c0-7 5.4-11 12-11s12 4 12 11z" fill="#12304a"/></symbol>
+    <symbol id="i-kip" viewBox="0 0 32 32"><path d="M8 6c6-5 18-3 19 6 1 6-3 7-2 12 1 5-6 8-11 6C7 28 3 21 4 14c.3-3 2-6 4-8z" fill="#3fb39f"/><circle cx="12" cy="15" r="2" fill="#12304a"/><circle cx="20" cy="15" r="2" fill="#12304a"/><path d="M13 20q3 2.4 6 0" stroke="#12304a" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="i-web" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" rx="4" fill="none" stroke="#12304a" stroke-width="2.4"/><path d="M3 11h26" stroke="#12304a" stroke-width="2.4"/><circle cx="7" cy="8" r="1.2" fill="#ee7b5b"/><circle cx="11" cy="8" r="1.2" fill="#c4861c"/><circle cx="15" cy="8" r="1.2" fill="#1f8577"/></symbol>
+    <symbol id="i-agent" viewBox="0 0 32 32"><rect x="6" y="9" width="20" height="16" rx="5" fill="none" stroke="#1f8577" stroke-width="2.4"/><path d="M16 4v5" stroke="#1f8577" stroke-width="2.4"/><circle cx="16" cy="4" r="2" fill="#1f8577"/><circle cx="12" cy="17" r="2" fill="#1f8577"/><circle cx="20" cy="17" r="2" fill="#1f8577"/></symbol>
+    <symbol id="i-server" viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="9" rx="2.5" fill="none" stroke="#12304a" stroke-width="2.4"/><rect x="5" y="18" width="22" height="9" rx="2.5" fill="none" stroke="#12304a" stroke-width="2.4"/><circle cx="10" cy="9.5" r="1.5" fill="#1f8577"/><circle cx="10" cy="22.5" r="1.5" fill="#1f8577"/></symbol>
+    <symbol id="i-server-w" viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="9" rx="2.5" fill="none" stroke="#fff" stroke-width="2.4"/><rect x="5" y="18" width="22" height="9" rx="2.5" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="10" cy="9.5" r="1.5" fill="#bfe3da"/><circle cx="10" cy="22.5" r="1.5" fill="#bfe3da"/></symbol>
+    <symbol id="i-db" viewBox="0 0 32 32"><ellipse cx="16" cy="7" rx="10" ry="4" fill="none" stroke="#12304a" stroke-width="2.4"/><path d="M6 7v18c0 2.2 4.5 4 10 4s10-1.8 10-4V7M6 16c0 2.2 4.5 4 10 4s10-1.8 10-4" fill="none" stroke="#12304a" stroke-width="2.4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 32 32"><rect x="6" y="14" width="20" height="14" rx="3" fill="#1f8577"/><path d="M10 14v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#1f8577" stroke-width="2.6"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 32 32"><path d="M16 4v24M8 28h16M5 10h22" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M5 10l-3.5 8h7zM27 10l-3.5 8h7z" fill="none" stroke="#bfe3da" stroke-width="2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#bfe3da" stroke-width="2.2"/><path d="M10 16.5l4 4 8-9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="21" rx="3" fill="none" stroke="#bfe3da" stroke-width="2.2"/><path d="M4 13h24M10 4v6M22 4v6" stroke="#bfe3da" stroke-width="2.2"/><circle cx="16" cy="20" r="2.4" fill="#fff"/></symbol>
+    <marker id="aT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f8577"/></marker>
+    <marker id="aC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ee7b5b"/></marker>
+    <marker id="aN" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#12304a"/></marker>
+    <marker id="aY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c4861c"/></marker>
+    <marker id="aS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6f948a"/></marker>
+  </defs>
+</svg>
+
+<div class="brand"><img src="logo.svg" alt="">MIRROR</div>
+<div class="ttl"><h1>Architecture</h1><div class="sub">Five open agentic websites. Hospitals keep their data; agents ask; code decides.</div></div>
+
+<svg class="wires" width="1920" height="1080">
+  <path d="M1440 340 H1560" stroke="#c4861c" stroke-width="3.5" marker-end="url(#aY)" fill="none"/>
+  <path d="M535 455 V622" stroke="#1f8577" stroke-width="3.5" marker-end="url(#aT)" fill="none"/>
+  <path d="M905 455 V622" stroke="#ee7b5b" stroke-width="3.5" stroke-dasharray="10 7" marker-end="url(#aC)" fill="none"/>
+  <path d="M1040 455 V525 H1555 V594" stroke="#1f8577" stroke-width="3.5" marker-end="url(#aT)" fill="none"/>
+  <path d="M1004 725 H1294" stroke="#12304a" stroke-width="3.5" marker-start="url(#aN)" marker-end="url(#aN)" fill="none"/>
+  <path d="M1004 845 H1294" stroke="#12304a" stroke-width="3.5" marker-end="url(#aN)" fill="none"/>
+  <path d="M1294 960 H1006" stroke="#6f948a" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round" marker-end="url(#aS)" fill="none"/>
+</svg>
+
+<div class="abs zone" style="left:110px; top:215px; width:1330px; height:240px;">
+  <div class="zl"><svg style="width:22px;height:22px"><use href="#i-web"/></svg>The visitor's browser</div>
+</div>
+<div class="abs card" style="left:140px; top:250px; width:200px; height:175px; text-align:center;">
+  <svg style="width:54px;height:54px"><use href="#i-person"/></svg>
+  <p style="font-size:17px; color:var(--ink)"><b>Coordinator</b><br>family or judge</p>
+</div>
+<div class="abs card" style="left:370px; top:250px; width:330px; height:175px;">
+  <h3><svg class="ic"><use href="#i-kip"/></svg>Kip, hospital site</h3>
+  <p>Neuro SAN network: reads reports with names removed, fills the check, registers after the page asks</p>
+  <span class="chip">website actions</span>
+</div>
+<div class="abs card" style="left:730px; top:250px; width:350px; height:175px;">
+  <h3><svg class="ic"><use href="#i-kip"/></svg>Kip, Exchange</h3>
+  <p>Reads the round, asks each hospital's policy agent, re-plans, proposes</p>
+  <span class="chip">partner calls</span><span class="chip">consent cards</span>
+</div>
+<div class="abs card" style="left:1110px; top:250px; width:300px; height:175px;">
+  <h3 style="font-size:20px">Reference runtime</h3>
+  <p>Open Agentic Web MVP Profile 0.3: manifests, HOCON networks, actions</p>
+  <div class="logo-tile" style="margin-top:10px"><img src="cognizant.svg" style="height:22px" alt="Cognizant"></div>
+</div>
+
+<div class="abs card" style="left:1570px; top:240px; width:240px; height:200px; border-color:#e9cf9c;">
+  <div style="display:flex; align-items:center; gap:10px;"><img src="otari-icon.svg" style="height:40px" alt=""><div style="font-weight:700; font-size:24px; color:var(--navy); line-height:1">Otari<br><span style="font-size:14px; font-weight:500; color:var(--ink2)">by Mozilla.ai</span></div></div>
+  <p style="margin-top:12px">LLM router. Bring your own key; it stays in the browser</p>
+</div>
+<div class="lbl" style="left:1448px; top:296px; width:110px; font-size:15px;">model calls</div>
+
+<div class="lbl" style="left:390px; top:520px; width:290px;">site actions<small>same origin, page asks first</small></div>
+<div class="lbl" style="left:700px; top:560px; width:190px; color:var(--coral);">partner call<small>after a consent card</small></div>
+<div class="lbl" style="left:1150px; top:478px; width:300px;">Exchange actions<small>read, check, plan, propose</small></div>
+<div class="lbl" style="left:1030px; top:672px; width:240px;">private matching<small>blinded, padded sets, X25519</small></div>
+<div class="lbl" style="left:1030px; top:792px; width:240px;">signed answers, votes<small>Ed25519, idempotent</small></div>
+<div class="lbl" style="left:1030px; top:905px; width:240px;"><span style="display:inline-flex; align-items:center; gap:6px;"><img src="nanda-mark.png" style="height:20px" alt="">AgentFacts</span><small>agent discovery, Project NANDA</small></div>
+
+<div class="abs zone" style="left:110px; top:622px; width:894px; height:420px;">
+  <div class="zl"><svg style="width:22px;height:22px"><use href="#i-lock"/></svg>Four hospitals, four origins</div>
+</div>
+<div id="hosps"></div>
+
+<div class="abs card ex" style="left:1300px; top:600px; width:510px; height:442px; padding:22px 26px;">
+  <h3 style="font-size:28px"><svg class="ic"><use href="#i-server-w"/></svg><span>MIRROR Exchange</span></h3>
+  <p style="margin-top:4px">Cloudflare Worker and D1: tokens, signed edges, rounds, votes</p>
+  <div class="sec"><svg><use href="#i-scale"/></svg><div><b>Deterministic arbiter</b><span>Exact solver, SHA-256 input hash; re-runs in any browser</span></div></div>
+  <div class="sec"><svg><use href="#i-check"/></svg><div><b>All-or-nothing commit</b><span>Every hospital confirms, or the loop is released</span></div></div>
+  <div class="sec"><svg><use href="#i-cal"/></svg><div><b>One surgery day</b><span>From each hospital's free theatre days</span></div></div>
+</div>
+
+<script>
+  const H = [["Amber Hills","Amman","#c98a2b"],["Azulejo","Porto","#2f6fb0"],["Shapla","Dhaka","#c2577a"],["Kente","Accra","#2f8a4e"]];
+  const box = document.getElementById("hosps");
+  H.forEach(([n,c,col],i) => {
+    const x = 132 + (i%2)*440, y = 650 + Math.floor(i/2)*192;
+    box.insertAdjacentHTML("beforeend", `<div class="abs card hosp" style="left:${x}px; top:${y}px; height:176px;">
+      <h3><span class="dot" style="background:${col}"></span>${n}<span style="font-weight:400; font-size:17px; color:var(--ink2)">${c}</span></h3>
+      <div class="row">
+        <span class="it"><svg><use href="#i-kip"/></svg>Kip</span>
+        <span class="it"><svg><use href="#i-agent"/></svg>Policy agent</span>
+        <span class="it"><svg><use href="#i-server"/></svg>Worker</span>
+        <span class="it"><svg><use href="#i-db"/></svg>D1</span>
+      </div>
+      <div class="stay"><svg style="width:18px;height:18px"><use href="#i-lock"/></svg>Names, tissue types, rules and keys stay here</div>
+      <span class="chip"><img src="nanda-mark.png" alt="">AgentFacts</span><span class="chip">agent-manifest.json</span>
+    </div>`);
+  });
+</script>
+</body></html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="poster.css">
+<style>
+  .row { margin-top: 90px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; }
+  .row::before { content: ""; position: absolute; left: 40px; right: 120px; top: 39px; height: 3px; background: var(--sage); z-index: -1; }
+  .step { padding-right: 46px; }
+  .dot { width: 80px; height: 80px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center;
+    font-size: 36px; font-weight: 600; box-shadow: 0 0 0 10px var(--cream); }
+  .step.check .dot { background: var(--coral); }
+  .step.done .dot { background: var(--teal); }
+  h2 { margin-top: 34px; font-size: 46px; font-weight: 600; color: var(--navy); line-height: 1.1; }
+  .where { margin-top: 8px; font-size: 21px; color: var(--teal); font-weight: 500; }
+  ul { list-style: none; margin-top: 30px; display: grid; gap: 22px; }
+  li { font-size: 27px; line-height: 1.32; padding-left: 22px; position: relative; }
+  li::before { content: ""; position: absolute; left: 0; top: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--sage); }
+  li.k::before { background: var(--teal); }
+  li.c::before { background: var(--navy); }
+  li.p::before { background: var(--coral); }
+  .legend { position: absolute; left: 110px; bottom: 64px; display: flex; gap: 40px; font-size: 21px; color: var(--ink2); }
+  .legend span { display: inline-flex; align-items: center; gap: 10px; }
+  .legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+</style></head><body>
+<div class="brand"><img src="logo.svg" alt="">MIRROR</div>
+<h1>One couple's path to a transplant</h1>
+<div class="sub">Four steps, four websites, one swap. Agents read, ask and explain; plain code decides; people confirm.</div>
+<div class="row">
+  <div class="step">
+    <div class="dot">1</div>
+    <h2>Register</h2>
+    <div class="where">on the couple's own hospital site</div>
+    <ul>
+      <li class="k">Kip reads the lab report with names removed and fills the form</li>
+      <li class="c">Code checks every allele, antibody and blood group</li>
+      <li class="p">The coordinator confirms in the page's own dialog</li>
+    </ul>
+  </div>
+  <div class="step">
+    <div class="dot">2</div>
+    <h2>Find swaps</h2>
+    <div class="where">on the shared Exchange</div>
+    <ul>
+      <li class="c">Hospitals compare tissue types by private set intersection: how many match, never who</li>
+      <li class="c">A deterministic solver picks the loops; anyone can re-run it</li>
+    </ul>
+  </div>
+  <div class="step check">
+    <div class="dot">3</div>
+    <h2>Agents check</h2>
+    <div class="where">agent to agent, with consent</div>
+    <ul>
+      <li class="k">Kip asks each receiving hospital's own policy agent: do you accept this donor?</li>
+      <li class="c">The hospital's server answers with its private rules, signed</li>
+      <li class="c">A no, and the Exchange re-plans before anyone is promised</li>
+    </ul>
+  </div>
+  <div class="step done">
+    <div class="dot">4</div>
+    <h2>Confirm</h2>
+    <div class="where">on every hospital's own site</div>
+    <ul>
+      <li class="p">Each coordinator says yes on their own site, signed with the hospital's key</li>
+      <li class="c">All say yes, or the loop is released. One surgery day</li>
+      <li class="k">The family's private page says so, in their language</li>
+    </ul>
+  </div>
+</div>
+<div class="legend">
+  <span><i style="background:var(--teal)"></i>Agent</span>
+  <span><i style="background:var(--navy)"></i>Plain code</span>
+  <span><i style="background:var(--coral)"></i>A person</span>
+</div>
+</body></html>
