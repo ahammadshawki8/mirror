@@ -342,7 +342,8 @@ open-agentic-web, neuro-san, hocon, otari, project-nanda, agentfacts, javascript
 
 ## Team
 
-- **Ahammad Shawki:** research, product design, engineering and the video.
+- **Nourin Richi (team lead):** the idea, project plan and architecture, brand, Kip, frontend design, end-to-end testing, documentation and the video edit.
+- **Ahammad Shawki:** engineering: the open agentic websites, agents, private matching, arbiter, commit, scheduling, simulator and deployment.
 
 **MIRROR. Where Every Match Finds Its Way.**
 
